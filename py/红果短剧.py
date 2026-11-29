@@ -3709,6 +3709,7 @@ def _v5_app_values(identity):
 
 # 取流签名已完全内置（_hgthl_sign），不再依赖 192.168.100.128:8912 的 Node 服务
 _APP_CONTENT_TYPE = {}
+_APP_VIDS_CACHE = {}
 _APP_FEED_URL = ("https://api5-normal-sinfonlinea.fqnovel.com"
                  "/reading/distribution/book_pack_fields/inner_feed_detail/v1")
 _APP_ALBUM_URL = "https://api5-normal-sinfonlinea.fqnovel.com/novel/player/album_detail/v1/"
@@ -4415,6 +4416,20 @@ def _app_video_detail(series_id):
         return {}
 
 
+def _app_video_vids_cached(series_id):
+    """取某季的数字 vid；慢接口结果缓存起来，后续详情不再等。"""
+    cid = str(series_id)
+    hit = _APP_VIDS_CACHE.get(cid)
+    if hit:
+        return hit
+    vd = _app_video_detail(cid)
+    vids = [str(e.get("vid")) for e in (vd.get("video_list") or [])
+            if isinstance(e, Mapping) and str(e.get("vid") or "").isdigit()]
+    if vids:
+        _APP_VIDS_CACHE[cid] = vids
+    return vids
+
+
 def _v5_model_from(data, video_id):
     if not isinstance(data, Mapping):
         return None
@@ -5018,6 +5033,11 @@ def _hg_prefetch(sids, limit=3):
                 if not sd:
                     continue
                 seasons = _hg_seasons(sid, sd)
+                # 后台顺手预热各季数字 vid，用户点详情时不必再等慢接口
+                for _no, _d in seasons:
+                    _cid = str(_d.get("series_id") or u"")
+                    if _cid.isdigit() and not _APP_VIDS_CACHE.get(_cid):
+                        _app_video_vids_cached(_cid)
                 _all = _hg_disk_load()
                 _pl = {"v": 3, "ts": time.time(), "self": _hg_slim(sd),
                        "seasons": [{"no": no, "sd": _hg_slim(d)} for no, d in seasons]}
@@ -6449,20 +6469,22 @@ class Spider(_BaseSpider):
                         if str(d.get("series_id") or u"").isdigit()
                         and not any(str(v).isdigit() for v in (d.get("vid_list") or []))]
             if need_ids:
-                def _fetch_vids(cid):
-                    try:
-                        vd = _app_video_detail(cid)
-                        return [str(e.get("vid")) for e in (vd.get("video_list") or [])
-                                if isinstance(e, Mapping) and str(e.get("vid") or "").isdigit()]
-                    except Exception:
-                        return []
+                _ex = concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(need_ids)))
                 try:
-                    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(need_ids))) as ex:
-                        _futs = {ex.submit(_fetch_vids, cid): cid for cid in need_ids}
-                        for _f in concurrent.futures.as_completed(_futs):
+                    _futs = {_ex.submit(_app_video_vids_cached, cid): cid for cid in need_ids}
+                    # 详情接口必须快：慢季最多等 3 秒，没回来的后台继续抓并缓存，下次直接用
+                    _done, _not_done = concurrent.futures.wait(_futs, timeout=3.0)
+                    for _f in _done:
+                        try:
                             app_vids_by_sid[_futs[_f]] = _f.result() or []
+                        except Exception:
+                            pass
+                    for _f in _not_done:
+                        _f.cancel()
                 except Exception:
                     pass
+                finally:
+                    _ex.shutdown(wait=False)
             for no, d in ordered:
                 evids = [str(v) for v in (d.get("vid_list") or []) if str(v).isdigit()]
                 if not evids:
