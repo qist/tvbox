@@ -303,6 +303,78 @@ def _hg_cache_dir() -> str:
     return _HG_CACHE_DIR
 
 
+# ---- 设备身份专用目录 ----
+# 不能放在 hg_cenc_cache 里：App「清理缓存」会把整个 cache 目录清掉，
+# 已注册设备随之丢失，服务端按新设备处理，表现就是清缓存后打不开。
+_hg_identity_dir_cache = None
+
+
+def _hg_identity_dir() -> str:
+    global _hg_identity_dir_cache
+    if _hg_identity_dir_cache and os.path.isdir(_hg_identity_dir_cache):
+        return _hg_identity_dir_cache
+    candidates = []
+    # 优先 App 的 files 目录：清缓存不会动 files，清数据/卸载才会。
+    for root in (
+        "/data/user/0/com.fongmi.android.oktv/files",
+        "/data/data/com.fongmi.android.oktv/files",
+        "/data/user/0/com.fongmi.android.tv/files",
+        "/data/data/com.fongmi.android.tv/files",
+        "/sdcard/Android/data/com.fongmi.android.oktv/files",
+        "/sdcard/Android/data/com.fongmi.android.tv/files",
+        "/sdcard/Download",
+    ):
+        candidates.append(os.path.join(root, "hg_identity"))
+    try:
+        candidates.append(os.path.join(os.getcwd(), "hg_identity"))
+    except Exception:
+        pass
+    for path in candidates:
+        try:
+            os.makedirs(path, exist_ok=True)
+            test = os.path.join(path, ".w")
+            with open(test, "wb") as fh:
+                fh.write(b"1")
+            os.remove(test)
+            _hg_identity_dir_cache = path
+            return path
+        except Exception:
+            continue
+    _hg_identity_dir_cache = _hg_cache_dir()
+    return _hg_identity_dir_cache
+
+
+def _identity_file_path(name: str) -> str:
+    """身份文件路径；旧版本放在 cache 下的文件首次使用时搬过来。"""
+    try:
+        new_dir = _hg_identity_dir()
+        if not new_dir:
+            return ""
+        new_path = os.path.join(new_dir, name)
+        if os.path.isfile(new_path):
+            return new_path
+        old_path = os.path.join(_hg_cache_dir(), name)
+        if os.path.isfile(old_path):
+            tmp = new_path + ".tmp"
+            try:
+                with open(old_path, "rb") as src, open(tmp, "wb") as dst:
+                    dst.write(src.read())
+                os.replace(tmp, new_path)
+                try:
+                    os.remove(old_path)
+                except Exception:
+                    pass
+            except Exception:
+                try:
+                    if os.path.exists(tmp):
+                        os.remove(tmp)
+                except Exception:
+                    pass
+        return new_path
+    except Exception:
+        return ""
+
+
 def _hg_cache_path(vid: str, quality: str) -> str:
     safe = re.sub(r"[^0-9A-Za-z_-]", "", str(vid))[:40]
     q = re.sub(r"[^0-9A-Za-z]", "", str(quality or "q"))[:8]
@@ -1401,7 +1473,7 @@ _DEVICE_FILE = "hg_device.json"
 
 def _device_file_path() -> str:
     try:
-        return os.path.join(_hg_cache_dir(), _DEVICE_FILE)
+        return _identity_file_path(_DEVICE_FILE)
     except Exception:
         return ""
 
@@ -1497,7 +1569,10 @@ def _working_device_pair() -> dict[str, str] | None:
     with _STREAM_LOCK:
         pair = _STREAM_STATE.get("device")
     if isinstance(pair, dict) and pair.get("device_id") and pair.get("install_id"):
-        return {"device_id": str(pair["device_id"]), "install_id": str(pair["install_id"])}
+        result = {"device_id": str(pair["device_id"]), "install_id": str(pair["install_id"])}
+        # 清缓存后旧文件没了，但内存里还有可用身份时立刻补写回持久目录
+        _persist_device(result)
+        return result
     # 内存没有（App 刚重启）→ 恢复本机持久化的已注册设备，沿用旧身份而不是重开新号
     persisted = _load_persisted_device()
     if persisted is not None:
@@ -3457,7 +3532,7 @@ _V5_IDENTITY_MEM_TTL = 3600  # 进程内复用 1 小时，之后回落到磁盘�
 
 def _v5_identity_file_path() -> str:
     try:
-        return os.path.join(_hg_cache_dir(), _V5_DEVICE_FILE)
+        return _identity_file_path(_V5_DEVICE_FILE)
     except Exception:
         return ""
 
@@ -3573,6 +3648,8 @@ def _v5_identity(fresh=False):
             # 旧缓存没有 klink_egdi：现行取流要带它，视为过期重新注册一次
             if (_v5_identity_valid(identity) and identity.get("klink_egdi")
                     and now - _V5_STATE.get("stamp", 0) < _V5_IDENTITY_MEM_TTL):
+                # 清缓存后磁盘身份没了：内存里还有就补写回持久目录
+                _v5_persist_identity(identity)
                 return identity
         cached = _v5_load_cached_identity()
         if cached is not None and cached.get("klink_egdi"):
@@ -3638,6 +3715,14 @@ _APP_ALBUM_URL = "https://api5-normal-sinfonlinea.fqnovel.com/novel/player/album
 _APP_VIDEO_DETAIL_URL = "https://reading.snssdk.com/novel/player/video_detail/v1/"
 _V5_APP_UA = ("com.phoenix.read/74332 (Linux; U; Android 15; zh_CN_#Hans; "
               "2211133C; Build/V417IR;tt-ok/3.12.13.20)")
+
+# v5 匿名设备注册地址：清缓存/无缓存时 _v5_identity 必须能现场注册，
+# 否则 _app_query/_app_video_detail 全拿不到身份，详情只剩网页源的前 3 集。
+_V5_REGISTER_URLS = (
+    "https://log5-applog-lf.fqnovel.com/service/2/device_register/",
+    "https://log.snssdk.com/service/2/device_register/",
+)
+_V5_REGISTER_UA = _V5_APP_UA
 
 
 import base64, hashlib, json, os, random, struct, zlib
