@@ -1,5 +1,5 @@
 {
-  "spider": "./jar/spider.jar;md5;bfdac9a726aa47271524507d0e62b8e7",
+  "spider": "./jar/spider.jar;md5;251011b6457462fd9b709bbb6d143140",
   "lives": [
     {"name": "migu","type": 0,"url": "https://develop202.github.io/migu_video/interface.txt","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
     {"name": "live","type": 0,"url": "https://epg.pw/test_channels.m3u","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
@@ -55,7 +55,7 @@
     {"key": "花卷","name": "花卷 • 4K","type": 3,"api": "csp_PanWebShareHJ","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"ext": {"site": ["https://www.hjzhencai.top","https://www.huanjuanwp.shop"]},"timeout": 60},
     {"key": "种子","name": "种子 • 4K","type": 3,"api": "csp_SeedHub","searchable": 1,"quickSearch": 0,"ext": {"site": ["https://seedog.cc","https://seeduck.cc","https://hubdog.cc"]},"timeout": 60},
     {"key": "七味","name": "七味 • 4K","type": 3,"api": "csp_Qiwei","searchable": 1,"quickSearch": 0,"ext": {"site": ["https://www.75avi.com","https://www.75mkv.com","https://www.75dvd.com","https://www.75film.com","https://www.75dyw.com"]},"timeout": 60},
-    {"key": "立播","name": "立播 • 4K","type": 3,"api": "csp_Libvio","searchable": 1,"quickSearch": 1,"ext": "https://www.libvio.to","timeout": 60},
+    {"key": "立播","name": "立播 • 4K","type": 3,"api": "csp_Libvio","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://libvio.host","https://www.libvio.to","https://libviobd.com"]},"timeout": 60},
     {"key": "搬运","name": "搬运 • 4K","type": 3,"api": "csp_BanYunDao","searchable": 1,"quickSearch": 1,"timeout": 60},
     {"key": "指南","name": "指南 • 4K","type": 3,"api": "csp_4KZhinan","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://4kzn.cc"]},"timeout": 60},
     {"key": "小丑","name": "小丑 • 4K","type": 3,"api": "csp_4KZhinan","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://4kxc.com"]},"timeout": 60},
