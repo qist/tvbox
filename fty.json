@@ -1,5 +1,5 @@
 {
-  "spider": "./jar/fan.txt;md5;5016465ca87e33ac85c3d8468a44fcd5",
+  "spider": "./jar/fan.txt;md5;a9d8ba6bf7504911dd5f7ad01f4efad8",
   "wallpaper": "https://动态壁纸.饭.eu.org/",
   "sites": [
     {"key": "点我切源","name": "片单┃ <Fix AI>","type": 3,"api": "csp_DouDouGuard","indexs": 1,"searchable": 0,"quickSearch": 0,"changeable": 0},
