@@ -73,7 +73,7 @@ V1.1.2版本以下
 
 3. TVBox各路大佬配置（排名不分先后）：
 
-（1）饭太硬：http://www.饭太硬.top/tv/
+（1）饭太硬：原域名已过期，被他人抢注为广告跳转页，请勿再访问；配置接口见下方（17）
 
 （2）okjack：https://jihulab.com/okcaptain/kko/raw/main/ok.txt
 
