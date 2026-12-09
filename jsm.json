@@ -1,5 +1,5 @@
 {
-  "spider": "./jar/spider.jar;md5;eed94600331e52c853b7d62f621967c8",
+  "spider": "./jar/spider.jar;md5;32b8a984bb4b303504fcf552c76fbbfc",
   "lives": [
     {"name": "migu","type": 0,"url": "https://develop202.github.io/migu_video/interface.txt","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
     {"name": "live","type": 0,"url": "https://epg.pw/test_channels.m3u","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
@@ -86,7 +86,7 @@
     {"key": "吉里动漫","name": "吉里 • 动漫","type": 3,"api": "csp_AnimeGiri"},
     {"key": "花子动漫","name": "花子 • 动漫","type": 3,"api": "csp_AnimeHuazi"},
     {"key": "漫国动漫","name": "漫国 • 动漫","type": 3,"api": "csp_AnimeGHG"},
-    {"key": "荐片","name": "荐片 • 磁力","api": "csp_JianPian","type": 3,"ext": {"site": ["https://www.whhyn.com","https://www.zxfmj.com"]}},
+    {"key": "荐片","name": "荐片 • 磁力","api": "csp_JianPian","type": 3,"ext": {"site": ["https://www.zxfmj.com"]}},
     {"key": "New6v","name": "New6V • 磁力","type": 3,"api": "csp_New6v","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": "https://www.xb6v.com"},
     {"key": "美剧迷","name": "美剧迷 • 磁力","type": 3,"api": "csp_MeijuMi","searchable": 1,"quickSearch": 1,"filterable": 1},
     {"key": "迅雷吧","name": "迅雷吧 • 磁力","type": 3,"api": "csp_Xunlei8","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": "https://xunlei8.me"},
@@ -116,7 +116,6 @@
     {"key": "堇夏听书","name": "堇夏 • 听书","type": 3,"api": "csp_TingJinxia","searchable": 1,"quickSearch": 0,"changeable": 0,"ext": "https://m.ting15.com","style": {"type": "list"}},
     {"key": "博看听书","name": "博看 • 听书","type": 3,"api": "csp_TingBokan","searchable": 1,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
     {"key": "戏曲多多","name": "戏曲 • 多多","type": 3,"api": "csp_AppLY","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
-    {"key": "童趣","name": "童趣 • 儿童","type": 3,"api": "csp_TongQu","searchable": 1,"quickSearch": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.618}},
     {"key": "兔小贝","name": "兔小贝 • 儿童","type": 3,"api": "csp_TuXiaoBei","searchable": 1,"quickSearch": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.618}},
     {"key": "贝乐虎","name": "贝乐虎 • 儿童","type": 3,"api": "csp_BeiLeHu","searchable": 1,"quickSearch": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.618}},
     {"key": "哔哩哔哩音乐","name": "哔哩 • 音乐","type": 3,"api": "csp_Bili","searchable": 0,"quickSearch": 0,"changeable": 0,"ext": {"n": "哔哩音乐","cookie": "http://127.0.0.1:9978/file/TVBox/bili_cookie.txt"},"style": {"type": "rect","ratio": 1.618}},
@@ -131,6 +130,7 @@
     {"key": "急救教学","name": "急救 • 教学","type": 3,"api": "csp_FirstAid","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "rect","ratio": 3.8},"gridview": "0-0-4.1"},
     {"key": "养生堂","name": "养生 • 知识","type": 3,"api": "csp_YST","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.618}},
     {"key": "电影天堂","name": "影视 • 电影天堂","type": 1,"api": "http://caiji.dyttzyapi.com/api.php/provide/vod","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"playerType": 2},
+    {"key": "xkyk_4k_pan","name": "影视 • 星光4K[直连]","type": 1,"api": "https://xkykmovie.com/api/maccms","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"categories": ["电影","电视剧","动漫","综艺","纪录片"]},
     {"key": "天涯采集","name": "影视 • 天涯","type": 1,"api": "http://tyyszy.com/api.php/provide/vod","style": {"type": "rect","ratio": 1.33},"searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"playerType": 2},
     {"key": "量子","name": "影视 • 量子[直连]","type": 1,"api": "https://cj.lziapi.com/api.php/provide/vod/","searchable": 1,"categories": ["动作片","喜剧片","爱情片","科幻片","恐怖片","剧情片","战争片","国产剧","香港剧","韩国剧","欧美剧","记录片","台湾剧","日本剧","海外剧","泰国剧","大陆综艺","港台综艺","日韩综艺","欧美综艺","国产动漫","日韩动漫","欧美动漫","港台动漫","海外动漫"]},
     {"key": "非凡","name": "影视 • 非凡[直连]","type": 1,"api": "http://ffzy.tv/api.php/provide/vod/","searchable": 1,"categories": ["动作片","喜剧片","爱情片","科幻片","恐怖片","剧情片","战争片","国产剧","香港剧","韩国剧","欧美剧","记录片","台湾剧","日本剧","海外剧","泰国剧","大陆综艺","港台综艺","日韩综艺","欧美综艺","国产动漫","日韩动漫","欧美动漫","港台动漫","海外动漫"]},

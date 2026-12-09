@@ -1,5 +1,5 @@
 {
-  "spider": "./spider.jar;md5;eed94600331e52c853b7d62f621967c8",
+  "spider": "./spider.jar;md5;32b8a984bb4b303504fcf552c76fbbfc",
   "wallpaper": "http://127.0.0.1:9978/proxy?do=wallpaper",
   "logo": "https://pic7.fukit.cn/autoupload/gE6Y0Af2tjXBCNig6CtNDI12_FRYNb81z6UPhMWD8iI/20251224/dJkT/1080X1080/logo.jpg/webp",
   "danmaku": "http://127.0.0.1:9978/proxy?do=danmaku&name={name}&episode={episode}",
@@ -72,7 +72,7 @@
     {"key": "吉里动漫","name": "吉里 • 动漫","type": 3,"api": "csp_AnimeGiri"},
     {"key": "花子动漫","name": "花子 • 动漫","type": 3,"api": "csp_AnimeHuazi"},
     {"key": "漫国动漫","name": "漫国 • 动漫","type": 3,"api": "csp_AnimeGHG"},
-    {"key": "荐片","name": "荐片 • 磁力","api": "csp_JianPian","type": 3,"ext": {"site": ["https://www.whhyn.com","https://www.zxfmj.com"]}},
+    {"key": "荐片","name": "荐片 • 磁力","api": "csp_JianPian","type": 3,"ext": {"site": ["https://www.zxfmj.com"]}},
     {"key": "New6v","name": "New6V • 磁力","type": 3,"api": "csp_New6v","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": "https://www.xb6v.com"},
     {"key": "美剧迷","name": "美剧迷 • 磁力","type": 3,"api": "csp_MeijuMi","searchable": 1,"quickSearch": 1,"filterable": 1},
     {"key": "迅雷吧","name": "迅雷吧 • 磁力","type": 3,"api": "csp_Xunlei8","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": "https://xunlei8.me"},
@@ -102,7 +102,6 @@
     {"key": "堇夏听书","name": "堇夏 • 听书","type": 3,"api": "csp_TingJinxia","searchable": 1,"quickSearch": 0,"changeable": 0,"ext": "https://m.ting15.com","style": {"type": "list"}},
     {"key": "博看听书","name": "博看 • 听书","type": 3,"api": "csp_TingBokan","searchable": 1,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
     {"key": "戏曲多多","name": "戏曲 • 多多","type": 3,"api": "csp_AppLY","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
-    {"key": "童趣","name": "童趣 • 儿童","type": 3,"api": "csp_TongQu","searchable": 1,"quickSearch": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.618}},
     {"key": "兔小贝","name": "兔小贝 • 儿童","type": 3,"api": "csp_TuXiaoBei","searchable": 1,"quickSearch": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.618}},
     {"key": "贝乐虎","name": "贝乐虎 • 儿童","type": 3,"api": "csp_BeiLeHu","searchable": 1,"quickSearch": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.618}},
     {"key": "哔哩哔哩音乐","name": "哔哩 • 音乐","type": 3,"api": "csp_Bili","searchable": 0,"quickSearch": 0,"changeable": 0,"ext": {"n": "哔哩音乐","cookie": "http://127.0.0.1:9978/file/TVBox/bili_cookie.txt"},"style": {"type": "rect","ratio": 1.618}},
