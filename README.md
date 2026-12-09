@@ -125,6 +125,12 @@ V1.1.2版本以下
 尽自己所能更新，不保证配置的有效性和时效性。
 
 一定要给app 存储权限不然认证会丢失不能写盘的
+
+3. 常见问题：
+
+（1）旧版 TVBoxOSC / TVBox / 影视仓提示「md5缓存失效 / jar err」：
+这是 TVBoxOSC ≤ 20260914 版本的 ProtectedInitJar 误判（把带 killProcess 的 jar 当作受保护壳，转去 DexNative 加载，而 jar 里没有 DexNative 类），与本仓库 jar 无关，换任何版本的 jar 都一样。升级 TVBoxOSC 到 20261111 或更新的 release 即可正常加载（已在 20261111-1518 实测修复）；OK影视 / FongMi 5.x 不受影响。
+
 ### Star
 
 [![Star History Chart](https://star-history.dera.page/svg?repos=qist/tvbox&type=Date)](https://star-history.dera.page/#qist/tvbox&Date)
