@@ -1,102 +1,127 @@
-var rule = {
-    title: '茶杯狐',
-    host: 'https://www.cupfox.in',
-    url: '/type/fyclass/?page=fypage',
-    searchUrl: '/search?q=**',
-    searchable: 2,
-    quickSearch: 1,
-    filterable: 0,
-    headers: {
-        'User-Agent': 'PC_UA',
+import {dual, getJSON, http} from "../lib/dual.js";
+
+const HOST = "https://www.cupfox.in";
+
+const CLASSES = [
+    {type_id: "tv", type_name: "电视剧"},
+    {type_id: "movie", type_name: "电影"},
+    {type_id: "anime", type_name: "动漫"},
+    {type_id: "show", type_name: "综艺"},
+    {type_id: "doc", type_name: "纪录片"}
+];
+
+function strip(text) {
+    return String(text || "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .trim();
+}
+
+function parseList(html) {
+    const list = [];
+    const seen = {};
+    const parts = String(html).split(/<div class="jsx-\d+ movie-list-item">/).slice(1);
+    for (const it of parts) {
+        const id = (it.match(/href="\/vod-detail\/(\d+)\.html"/) || [])[1];
+        if (!id || seen[id]) continue;
+        const name = strip((it.match(/movie-title">([^<]*)</) || [])[1] || "");
+        if (!name) continue;
+        const pic = (it.match(/<img[^>]+src="([^"]+)"/) || [])[1] || (it.match(/data-original="([^"]+)"/) || [])[1] || "";
+        const remark = strip((it.match(/movie-rating">([^<]*)</) || [])[1] || "");
+        seen[id] = true;
+        list.push({vod_id: id, vod_name: name, vod_pic: pic, vod_remarks: remark});
+    }
+    return list;
+}
+
+const logic = {
+    async init() {
     },
-    class_name: '电视剧&电影&动漫&综艺&纪录片',
-    class_url: 'tv&movie&anime&show&doc',
-    play_parse: true,
-    limit: 6,
-    推荐: '*',
-    一级: $js.toString(() => {
-        let html = request(input);
-        let items = pdfa(html, '.movie-list-item');
-        let seen = {};
-        VODS = items.map((it) => {
-            let url = pd(it, 'a:eq(0)&&href', HOST);
-            let id = (url.match(/vod-detail\/(\d+)\.html/) || [])[1] || url;
-            let title = pdfh(it, '.movie-title&&Text');
-            let pic = pd(it, 'img&&src', HOST);
-            let remark = pdfh(it, '.movie-rating&&Text');
-            if (!title || seen[id]) {
-                return null;
-            }
-            seen[id] = true;
-            return {
-                vod_id: url,
-                vod_name: title,
+
+    async homeContent() {
+        let list = [];
+        try {
+            list = (await this.categoryContent("tv", "1", false, {})).list || [];
+        } catch (e) {
+        }
+        return {class: CLASSES, list: list};
+    },
+
+    async homeVideoContent() {
+        return {list: []};
+    },
+
+    async categoryContent(tid, pg, filter, extend) {
+        const page = parseInt(pg, 10) || 1;
+        const html = await http(HOST + "/type/" + tid + "/?page=" + page);
+        const list = parseList(html);
+        return {page: page, pagecount: list.length ? page + 1 : page, limit: list.length, total: list.length, list: list};
+    },
+
+    async searchContent(wd) {
+        const html = await http(HOST + "/search?q=" + encodeURIComponent(wd));
+        const list = parseList(html);
+        return {page: 1, pagecount: 1, limit: list.length, total: list.length, list: list};
+    },
+
+    async detailContent(ids) {
+        const raw = String(Array.isArray(ids) ? ids[0] : ids);
+        const id = (raw.match(/vod-detail\/(\d+)/) || raw.match(/^(\d+)$/) || [])[1] || raw;
+        let name = "";
+        let pic = HOST + "/simg/" + id + ".jpg";
+        let content = "";
+        let subjects = [];
+        let urls = [];
+        try {
+            const html = await http(HOST + "/vod-detail/" + id + ".html");
+            name = strip((html.match(/<span class="jsx-\d+ movie-list-title">([^<]+)<\/span>/) || [])[1] || "");
+            if (!name) name = strip((html.match(/<title>([^<]*)<\/title>/) || [])[1] || "").replace(/ 在线观看.*$/, "");
+            const block = (html.match(/<div class="jsx-\d+ movie-list-subject-block">([\s\S]*?)<\/div>/) || [])[1] || "";
+            subjects = (block.match(/<span class="jsx-\d+ movie-list-subject">([^<]*)<\/span>/g) || []).map(strip).filter(Boolean);
+            const eps = [];
+            const re = /<span class="jsx-\d+ movie-list-subject play-btn" ep_slug="([^"]+)">([^<]*)<\/span>/g;
+            let m;
+            while ((m = re.exec(html))) eps.push({slug: m[1], name: strip(m[2])});
+            eps.reverse();
+            urls = eps.filter(it => it.slug).map(it => (it.name || it.slug) + "$" + id + "-" + it.slug);
+        } catch (e) {
+        }
+        return {
+            list: [{
+                vod_id: raw,
+                vod_name: name,
                 vod_pic: pic,
-                vod_remarks: remark || ''
-            };
-        }).filter(Boolean);
-    }),
-    二级: $js.toString(() => {
-        let html = request(input);
-        let id = (input.match(/vod-detail\/(\d+)\.html/) || [])[1];
-        let title = pdfh(html, '.movie-list-title:eq(0)&&Text') || pdfh(html, 'title&&Text').replace(' 在线观看 - 茶杯狐 Cupfox', '');
-        let pic = HOST + '/simg/' + id + '.jpg';
-        let content = pdfh(html, 'meta[name=description]&&content');
-        let subjects = pdfa(html, '.movie-list-subject-block:eq(0) .movie-list-subject').map((it) => pdfh(it, 'body&&Text')).filter(Boolean);
-        let eps = pdfa(html, '.play-btn').reverse();
-        let urls = eps.map((it) => {
-            let ep = (pdfh(it, 'body&&Html').match(/ep_slug="([^"]+)"/) || [])[1];
-            let name = pdfh(it, 'body&&Text');
-            return ep && name ? name + '$' + id + '-' + ep : '';
-        }).filter(Boolean);
-        VOD = {
-            vod_id: input,
-            vod_name: title,
-            vod_pic: pic,
-            type_name: subjects.slice(0, 3).join(' '),
-            vod_year: subjects.find((it) => /^\d{4}$/.test(it)) || '',
-            vod_actor: subjects.slice(3).join(' '),
-            vod_content: content,
-            vod_play_from: '茶杯狐',
-            vod_play_url: urls.join('#')
+                type_name: subjects.slice(0, 3).join(" "),
+                vod_year: subjects.find(it => /^\d{4}$/.test(it)) || "",
+                vod_area: "",
+                vod_actor: subjects.slice(3).join(" "),
+                vod_director: "",
+                vod_content: content,
+                vod_remarks: "",
+                vod_play_from: "茶杯狐",
+                vod_play_url: urls.join("#")
+            }]
         };
-    }),
-    搜索: $js.toString(() => {
-        let html = request(input);
-        let items = pdfa(html, '.movie-list-item');
-        let seen = {};
-        VODS = items.map((it) => {
-            let url = pd(it, 'a:eq(0)&&href', HOST);
-            let id = (url.match(/vod-detail\/(\d+)\.html/) || [])[1] || url;
-            let title = pdfh(it, '.movie-title&&Text');
-            let pic = pd(it, 'img&&src', HOST);
-            let remark = pdfh(it, '.movie-rating&&Text');
-            if (!title || seen[id]) {
-                return null;
-            }
-            seen[id] = true;
-            return {
-                vod_id: url,
-                vod_name: title,
-                vod_pic: pic,
-                vod_remarks: remark || ''
-            };
-        }).filter(Boolean);
-    }),
-    lazy: $js.toString(() => {
-        let html = request(HOST + '/tea/' + input, {
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36 Edg/136.0.0.0',
-                'Referer': HOST + '/'
-            }
-        });
-        let data = JSON.parse(html);
-        let plays = data.video_plays || [];
-        let url = plays.length ? plays[0].play_data : '';
-        input = {
-            jx: 0,
-            parse: 0,
-            url: url
-        };
-    })
+    },
+
+    async playerContent(flag, id) {
+        const raw = String(id || "");
+        const m = raw.match(/^(\d+)-([^$#]+)$/);
+        const url = m ? HOST + "/tea/" + m[1] + "-" + m[2] : raw;
+        try {
+            const data = await getJSON(url, {headers: {"Referer": HOST + "/"}});
+            const plays = data.video_plays || [];
+            const play = (plays[0] || {}).play_data || "";
+            if (play) return {parse: 0, jx: 0, url: play};
+        } catch (e) {
+        }
+        return {parse: 0, jx: 0, url: raw};
+    }
 };
+
+export default dual(logic);

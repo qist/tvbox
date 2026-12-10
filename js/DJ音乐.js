@@ -1,46 +1,124 @@
-// 道长 drpy仓库 https://gitcode.net/qq_32394351/dr_py
-// 道长 drpy安卓本地搭建说明 https://code.gitlink.org.cn/api/v1/repos/hjdhnx/dr_py/blob/master/%E5%AE%89%E5%8D%93%E6%9C%AC%E5%9C%B0%E6%90%AD%E5%BB%BA%E8%AF%B4%E6%98%8E.md
-// 道长 drpy写源 模板规则说明 https://gitcode.net/supertlo/dr_py#%E6%A8%A1%E6%9D%BF%E8%A7%84%E5%88%99%E8%AF%B4%E6%98%8E
-// 道长 drpy写源 套模模版 https://ghproxy.net/https://raw.githubusercontent.com/hjdhnx/dr_py/main/js/%E6%A8%A1%E6%9D%BF.js
-// 道长 drpy写源 影片教程 http://101.34.67.237:5244/%E6%95%99%E8%82%B2/drpy
-// 道长 drpy写源 影片教程(m3u8切片) https://freedrpy.run.goorm.io/txt/jc/playlist.m3u8
-// 海阔下载 https://haikuo.lanzoui.com/u/GoldRiver
-// Pluto Player官方TG https://t.me/PlutoPlayer
-// Pluto Player官方TG https://t.me/PlutoPlayerChannel
+import {dual, http} from "../lib/dual.js";
 
-// pluto 播放正常
-// 俊老的壳或PythonBox 在rules新增底下设定 即可正常播放
-// {"host":"www.djuu.com","rule":["mp4.djuu.com"]},
+const HOST = "https://www.djuu.com";
 
-var rule = {
-    title:'DJ音乐',
-    host:'https://www.djuu.com',
-    homeUrl:'/exclusive/115_1.html',//网站的首页链接,可以是完整路径或者相对路径,用于分类获取和推荐获取 fyclass是分类标签 fypage是页数
-    url:'/djlist/fyclass_fypage.html',
-    searchUrl:'/search?musicname=**',
-    searchable:2,
-    quickSearch:0,
-    class_parse:'#top_banner_bg div.xcls0;a&&Text;a&&href;/djlist/(\\d+)_1.html',
-    headers:{
-        'User-Agent':'PC_UA'
-    },
-    timeout:5000,
-    play_parse:false,
-    lazy:'',
-    limit:6,
-    double:false,
-    推荐:'*',
-    一级:'.list_musiclist tr:gt(0);a&&title;img&&src;.cor999:eq(1)&&Text;a&&href',
-    二级:$js.toString(() => {
-        // 播放页内联 var music = {..., file:'c1/13/2026/xxx', ...}；音频直链为
-        // https://mp4.djuu.com/<file>.m4a（实测 206 audio/x-m4a）。
-        VOD = {};
-        let html = fetch(input, fetch_params);
-        let m = html.match(/file:\s*'([^']+)'/);
-        let file = m ? m[1] : '';
-        let playUrl = file ? ('https://mp4.djuu.com/' + file + '.m4a') : input;
-        VOD.vod_play_from = '在线播放';
-        VOD.vod_play_url = '正片$' + playUrl;
-    }),
-    搜索:'*;*;*;.sc_1&&Text;*',
+const CLASSES = [
+    {type_id: "1", type_name: "迪高串烧"},
+    {type_id: "2", type_name: "慢摇串烧"},
+    {type_id: "3", type_name: "慢歌串烧"},
+    {type_id: "4", type_name: "中文Remix"},
+    {type_id: "5", type_name: "外文Remix"},
+    {type_id: "6", type_name: "HOUSE"},
+    {type_id: "7", type_name: "霓虹风格"},
+    {type_id: "8", type_name: "Mashup"},
+    {type_id: "9", type_name: "中文DISCO"},
+    {type_id: "10", type_name: "外文DISCO"}
+];
+
+function strip(text) {
+    return String(text || "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .trim();
 }
+
+// 分类页与搜索页都是 table.list_musiclist 下的 tr.sbg 行
+function parseRows(html) {
+    const list = [];
+    const parts = String(html).split('<tr class="sbg">').slice(1);
+    for (const it of parts) {
+        const m = it.match(/<a href="\/play\/(\d+)\.html"[^>]*title="([^"]*)"/);
+        if (!m) continue;
+        const pic = (it.match(/<img[^>]+src="([^"]+)"/) || [])[1] || "";
+        const dates = [];
+        const re = /class="cor999"[^>]*>([\s\S]*?)<\/td>/g;
+        let d;
+        while ((d = re.exec(it))) dates.push(strip(d[1]));
+        list.push({
+            vod_id: m[1],
+            vod_name: strip(m[2]),
+            vod_pic: pic,
+            vod_remarks: dates[dates.length - 1] || ""
+        });
+    }
+    return list;
+}
+
+const logic = {
+    async init() {
+    },
+
+    async homeContent() {
+        let list = [];
+        try {
+            list = (await this.categoryContent("1", "1", false, {})).list || [];
+        } catch (e) {
+        }
+        return {class: CLASSES, list: list};
+    },
+
+    async homeVideoContent() {
+        return {list: []};
+    },
+
+    async categoryContent(tid, pg, filter, extend) {
+        const page = parseInt(pg, 10) || 1;
+        const html = await http(HOST + "/djlist/" + tid + "_" + page + ".html");
+        const list = parseRows(html);
+        return {page: page, pagecount: list.length >= 10 ? page + 1 : page, limit: list.length, total: list.length, list: list};
+    },
+
+    async searchContent(wd, quick, pg) {
+        const page = parseInt(pg, 10) || 1;
+        const html = await http(HOST + "/search?musicname=" + encodeURIComponent(wd) + "&page=" + page);
+        const list = parseRows(html);
+        return {page: page, pagecount: list.length >= 10 ? page + 1 : page, limit: list.length, total: list.length, list: list};
+    },
+
+    async detailContent(ids) {
+        const raw = String(Array.isArray(ids) ? ids[0] : ids);
+        const id = (raw.match(/(\d+)/) || [])[1] || raw;
+        let name = "";
+        let content = "";
+        let playUrl = "";
+        try {
+            const html = await http(HOST + "/play/" + id + ".html");
+            name = strip((html.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1] || "");
+            content = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+            const file = (html.match(/file:\s*'([^']+)'/) || [])[1] || "";
+            if (file) playUrl = "https://mp4.djuu.com/" + file + ".m4a";
+        } catch (e) {
+        }
+        return {
+            list: [{
+                vod_id: raw,
+                vod_name: name,
+                vod_pic: "",
+                type_name: "",
+                vod_year: "",
+                vod_area: "",
+                vod_actor: "",
+                vod_director: "",
+                vod_content: strip(content),
+                vod_remarks: "",
+                vod_play_from: "DJ音乐",
+                vod_play_url: "正片$" + (playUrl || HOST + "/play/" + id + ".html")
+            }]
+        };
+    },
+
+    async playerContent(flag, id) {
+        const url = String(id || "");
+        if (/\.(m4a|mp3|mp4|m3u8)(\?|$)/i.test(url)) return {parse: 0, jx: 0, url: url};
+        const html = await http(url.indexOf("http") === 0 ? url : HOST + url);
+        const file = (html.match(/file:\s*'([^']+)'/) || [])[1] || "";
+        return {parse: 0, jx: 0, url: file ? "https://mp4.djuu.com/" + file + ".m4a" : url};
+    }
+};
+
+export default dual(logic);

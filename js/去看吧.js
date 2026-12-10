@@ -1,1142 +1,200 @@
-muban.vfed.二级.title = 'h1&&Text;.fed-col-md3--span:eq(0)&&Text';
-muban.vfed.二级.desc = '.fed-col-md3:eq(3)&&Text;;;.fed-col-md6:eq(0)&&Text;.fed-col-md6--span:eq(1)&&Text';
-var rule = {
-    title: '去看吧',
-    模板: 'vfed',
-    host: 'https://qkan8.com',
-    // url: '/index.php/vod/show/id/fyclass/page/fypage.html',
-    url: '/index.php/vod/show/id/fyclassfyfilter.html',
-    filterable: 1, //是否启用分类筛选,
-    filter_url: '{{fl.area}}{{fl.by}}{{fl.class}}/page/fypage{{fl.year}}',
-    filter: {
-        "33": [{
-            "key": "class",
-            "name": "类型",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "搞笑",
-                "v": "/class/搞笑"
-            }, {
-                "n": "经典",
-                "v": "/class/经典"
-            }, {
-                "n": "热血",
-                "v": "/class/热血"
-            }, {
-                "n": "催泪",
-                "v": "/class/催泪"
-            }, {
-                "n": "治愈",
-                "v": "/class/治愈"
-            }, {
-                "n": "猎奇",
-                "v": "/class/猎奇"
-            }, {
-                "n": "励志",
-                "v": "/class/励志"
-            }, {
-                "n": "战斗",
-                "v": "/class/战斗"
-            }, {
-                "n": "后宫",
-                "v": "/class/后宫"
-            }, {
-                "n": "机战",
-                "v": "/class/机战"
-            }, {
-                "n": "恋爱",
-                "v": "/class/恋爱"
-            }, {
-                "n": "百合",
-                "v": "/class/百合"
-            }, {
-                "n": "科幻",
-                "v": "/class/科幻"
-            }, {
-                "n": "奇幻",
-                "v": "/class/奇幻"
-            }, {
-                "n": "推理",
-                "v": "/class/推理"
-            }, {
-                "n": "校园",
-                "v": "/class/校园"
-            }, {
-                "n": "运动",
-                "v": "/class/运动"
-            }, {
-                "n": "魔法",
-                "v": "/class/魔法"
-            }, {
-                "n": "历史",
-                "v": "/class/历史"
-            }, {
-                "n": "伪娘",
-                "v": "/class/伪娘"
-            }, {
-                "n": "美少女",
-                "v": "/class/美少女"
-            }, {
-                "n": "萝莉",
-                "v": "/class/萝莉"
-            }, {
-                "n": "亲子",
-                "v": "/class/亲子"
-            }, {
-                "n": "青春",
-                "v": "/class/青春"
-            }, {
-                "n": "冒险",
-                "v": "/class/冒险"
-            }, {
-                "n": "竞技",
-                "v": "/class/竞技"
-            }]
-        }, {
-            "key": "year",
-            "name": "年代",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "2026",
-                "v": "/year/2026"
-            }, {
-                "n": "2025",
-                "v": "/year/2025"
-            }, {
-                "n": "2024",
-                "v": "/year/2024"
-            }, {
-                "n": "2023",
-                "v": "/year/2023"
-            }, {
-                "n": "2022",
-                "v": "/year/2022"
-            }, {
-                "n": "2021",
-                "v": "/year/2021"
-            }, {
-                "n": "2020",
-                "v": "/year/2020"
-            }, {
-                "n": "2019",
-                "v": "/year/2019"
-            }, {
-                "n": "2018",
-                "v": "/year/2018"
-            }, {
-                "n": "2017",
-                "v": "/year/2017"
-            }, {
-                "n": "2016",
-                "v": "/year/2016"
-            }, {
-                "n": "2015",
-                "v": "/year/2015"
-            }, {
-                "n": "2014",
-                "v": "/year/2014"
-            }, {
-                "n": "2013",
-                "v": "/year/2013"
-            }, {
-                "n": "2012",
-                "v": "/year/2012"
-            }, {
-                "n": "2011",
-                "v": "/year/2011"
-            }, {
-                "n": "2010",
-                "v": "/year/2010"
-            }, {
-                "n": "2009",
-                "v": "/year/2009"
-            }, {
-                "n": "2008",
-                "v": "/year/2008"
-            }, {
-                "n": "2007",
-                "v": "/year/2007"
-            }, {
-                "n": "2006",
-                "v": "/year/2006"
-            }, {
-                "n": "2005",
-                "v": "/year/2005"
-            }, {
-                "n": "2004",
-                "v": "/year/2004"
-            }, {
-                "n": "2003",
-                "v": "/year/2003"
-            }, {
-                "n": "2002",
-                "v": "/year/2002"
-            }, {
-                "n": "2001",
-                "v": "/year/2001"
-            }, {
-                "n": "2000",
-                "v": "/year/2000"
-            }, {
-                "n": "1999",
-                "v": "/year/1999"
-            }, {
-                "n": "1998",
-                "v": "/year/1998"
-            }]
-        }, {
-            "key": "by",
-            "name": "排序",
-            "value": [{
-                "n": "时间",
-                "v": "/by/time"
-            }, {
-                "n": "人气",
-                "v": "/by/hits"
-            }, {
-                "n": "评分",
-                "v": "/by/score"
-            }]
-        }],
-        "21": [{
-            "key": "class",
-            "name": "类型",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "搞笑",
-                "v": "/class/搞笑"
-            }, {
-                "n": "经典",
-                "v": "/class/经典"
-            }, {
-                "n": "热血",
-                "v": "/class/热血"
-            }, {
-                "n": "催泪",
-                "v": "/class/催泪"
-            }, {
-                "n": "治愈",
-                "v": "/class/治愈"
-            }, {
-                "n": "猎奇",
-                "v": "/class/猎奇"
-            }, {
-                "n": "励志",
-                "v": "/class/励志"
-            }, {
-                "n": "战斗",
-                "v": "/class/战斗"
-            }, {
-                "n": "后宫",
-                "v": "/class/后宫"
-            }, {
-                "n": "机战",
-                "v": "/class/机战"
-            }, {
-                "n": "恋爱",
-                "v": "/class/恋爱"
-            }, {
-                "n": "百合",
-                "v": "/class/百合"
-            }, {
-                "n": "科幻",
-                "v": "/class/科幻"
-            }, {
-                "n": "奇幻",
-                "v": "/class/奇幻"
-            }, {
-                "n": "推理",
-                "v": "/class/推理"
-            }, {
-                "n": "校园",
-                "v": "/class/校园"
-            }, {
-                "n": "运动",
-                "v": "/class/运动"
-            }, {
-                "n": "魔法",
-                "v": "/class/魔法"
-            }, {
-                "n": "历史",
-                "v": "/class/历史"
-            }, {
-                "n": "伪娘",
-                "v": "/class/伪娘"
-            }, {
-                "n": "美少女",
-                "v": "/class/美少女"
-            }, {
-                "n": "萝莉",
-                "v": "/class/萝莉"
-            }, {
-                "n": "亲子",
-                "v": "/class/亲子"
-            }, {
-                "n": "青春",
-                "v": "/class/青春"
-            }, {
-                "n": "冒险",
-                "v": "/class/冒险"
-            }, {
-                "n": "竞技",
-                "v": "/class/竞技"
-            }]
-        }, {
-            "key": "area",
-            "name": "地区",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "大陆",
-                "v": "/area/大陆"
-            }, {
-                "n": "美国",
-                "v": "/area/美国"
-            }, {
-                "n": "韩国",
-                "v": "/area/韩国"
-            }, {
-                "n": "日本",
-                "v": "/area/日本"
-            }, {
-                "n": "泰国",
-                "v": "/area/泰国"
-            }, {
-                "n": "新加坡",
-                "v": "/area/新加坡"
-            }, {
-                "n": "马来西亚",
-                "v": "/area/马来西亚"
-            }, {
-                "n": "印度",
-                "v": "/area/印度"
-            }, {
-                "n": "英国",
-                "v": "/area/英国"
-            }, {
-                "n": "法国",
-                "v": "/area/法国"
-            }, {
-                "n": "加拿大",
-                "v": "/area/加拿大"
-            }, {
-                "n": "西班牙",
-                "v": "/area/西班牙"
-            }, {
-                "n": "俄罗斯",
-                "v": "/area/俄罗斯"
-            }, {
-                "n": "其它",
-                "v": "/area/其它"
-            }]
-        }, {
-            "key": "year",
-            "name": "年代",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "2026",
-                "v": "/year/2026"
-            }, {
-                "n": "2025",
-                "v": "/year/2025"
-            }, {
-                "n": "2024",
-                "v": "/year/2024"
-            }, {
-                "n": "2023",
-                "v": "/year/2023"
-            }, {
-                "n": "2022",
-                "v": "/year/2022"
-            }, {
-                "n": "2021",
-                "v": "/year/2021"
-            }, {
-                "n": "2020",
-                "v": "/year/2020"
-            }, {
-                "n": "2019",
-                "v": "/year/2019"
-            }, {
-                "n": "2018",
-                "v": "/year/2018"
-            }, {
-                "n": "2017",
-                "v": "/year/2017"
-            }, {
-                "n": "2016",
-                "v": "/year/2016"
-            }, {
-                "n": "2015",
-                "v": "/year/2015"
-            }, {
-                "n": "2014",
-                "v": "/year/2014"
-            }, {
-                "n": "2013",
-                "v": "/year/2013"
-            }, {
-                "n": "2012",
-                "v": "/year/2012"
-            }, {
-                "n": "2011",
-                "v": "/year/2011"
-            }, {
-                "n": "2010",
-                "v": "/year/2010"
-            }, {
-                "n": "2009",
-                "v": "/year/2009"
-            }, {
-                "n": "2008",
-                "v": "/year/2008"
-            }, {
-                "n": "2007",
-                "v": "/year/2007"
-            }, {
-                "n": "2006",
-                "v": "/year/2006"
-            }, {
-                "n": "2005",
-                "v": "/year/2005"
-            }, {
-                "n": "2004",
-                "v": "/year/2004"
-            }, {
-                "n": "2003",
-                "v": "/year/2003"
-            }, {
-                "n": "2002",
-                "v": "/year/2002"
-            }, {
-                "n": "2001",
-                "v": "/year/2001"
-            }, {
-                "n": "2000",
-                "v": "/year/2000"
-            }, {
-                "n": "1999",
-                "v": "/year/1999"
-            }, {
-                "n": "1998",
-                "v": "/year/1998"
-            }]
-        }, {
-            "key": "by",
-            "name": "排序",
-            "value": [{
-                "n": "时间",
-                "v": "/by/time"
-            }, {
-                "n": "人气",
-                "v": "/by/hits"
-            }, {
-                "n": "评分",
-                "v": "/by/score"
-            }]
-        }],
-        "50": [{
-            "key": "class",
-            "name": "类型",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "搞笑",
-                "v": "/class/搞笑"
-            }, {
-                "n": "经典",
-                "v": "/class/经典"
-            }, {
-                "n": "热血",
-                "v": "/class/热血"
-            }, {
-                "n": "催泪",
-                "v": "/class/催泪"
-            }, {
-                "n": "治愈",
-                "v": "/class/治愈"
-            }, {
-                "n": "猎奇",
-                "v": "/class/猎奇"
-            }, {
-                "n": "励志",
-                "v": "/class/励志"
-            }, {
-                "n": "战斗",
-                "v": "/class/战斗"
-            }, {
-                "n": "后宫",
-                "v": "/class/后宫"
-            }, {
-                "n": "机战",
-                "v": "/class/机战"
-            }, {
-                "n": "恋爱",
-                "v": "/class/恋爱"
-            }, {
-                "n": "百合",
-                "v": "/class/百合"
-            }, {
-                "n": "科幻",
-                "v": "/class/科幻"
-            }, {
-                "n": "奇幻",
-                "v": "/class/奇幻"
-            }, {
-                "n": "推理",
-                "v": "/class/推理"
-            }, {
-                "n": "校园",
-                "v": "/class/校园"
-            }, {
-                "n": "运动",
-                "v": "/class/运动"
-            }, {
-                "n": "魔法",
-                "v": "/class/魔法"
-            }, {
-                "n": "历史",
-                "v": "/class/历史"
-            }, {
-                "n": "伪娘",
-                "v": "/class/伪娘"
-            }, {
-                "n": "美少女",
-                "v": "/class/美少女"
-            }, {
-                "n": "萝莉",
-                "v": "/class/萝莉"
-            }, {
-                "n": "亲子",
-                "v": "/class/亲子"
-            }, {
-                "n": "青春",
-                "v": "/class/青春"
-            }, {
-                "n": "冒险",
-                "v": "/class/冒险"
-            }, {
-                "n": "竞技",
-                "v": "/class/竞技"
-            }]
-        }, {
-            "key": "area",
-            "name": "地区",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "大陆",
-                "v": "/area/大陆"
-            }, {
-                "n": "美国",
-                "v": "/area/美国"
-            }, {
-                "n": "韩国",
-                "v": "/area/韩国"
-            }, {
-                "n": "日本",
-                "v": "/area/日本"
-            }, {
-                "n": "泰国",
-                "v": "/area/泰国"
-            }, {
-                "n": "新加坡",
-                "v": "/area/新加坡"
-            }, {
-                "n": "马来西亚",
-                "v": "/area/马来西亚"
-            }, {
-                "n": "印度",
-                "v": "/area/印度"
-            }, {
-                "n": "英国",
-                "v": "/area/英国"
-            }, {
-                "n": "法国",
-                "v": "/area/法国"
-            }, {
-                "n": "加拿大",
-                "v": "/area/加拿大"
-            }, {
-                "n": "西班牙",
-                "v": "/area/西班牙"
-            }, {
-                "n": "俄罗斯",
-                "v": "/area/俄罗斯"
-            }, {
-                "n": "其它",
-                "v": "/area/其它"
-            }]
-        }, {
-            "key": "year",
-            "name": "年代",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "2026",
-                "v": "/year/2026"
-            }, {
-                "n": "2025",
-                "v": "/year/2025"
-            }, {
-                "n": "2024",
-                "v": "/year/2024"
-            }, {
-                "n": "2023",
-                "v": "/year/2023"
-            }, {
-                "n": "2022",
-                "v": "/year/2022"
-            }, {
-                "n": "2021",
-                "v": "/year/2021"
-            }, {
-                "n": "2020",
-                "v": "/year/2020"
-            }, {
-                "n": "2019",
-                "v": "/year/2019"
-            }, {
-                "n": "2018",
-                "v": "/year/2018"
-            }, {
-                "n": "2017",
-                "v": "/year/2017"
-            }, {
-                "n": "2016",
-                "v": "/year/2016"
-            }, {
-                "n": "2015",
-                "v": "/year/2015"
-            }, {
-                "n": "2014",
-                "v": "/year/2014"
-            }, {
-                "n": "2013",
-                "v": "/year/2013"
-            }, {
-                "n": "2012",
-                "v": "/year/2012"
-            }, {
-                "n": "2011",
-                "v": "/year/2011"
-            }, {
-                "n": "2010",
-                "v": "/year/2010"
-            }, {
-                "n": "2009",
-                "v": "/year/2009"
-            }, {
-                "n": "2008",
-                "v": "/year/2008"
-            }, {
-                "n": "2007",
-                "v": "/year/2007"
-            }, {
-                "n": "2006",
-                "v": "/year/2006"
-            }, {
-                "n": "2005",
-                "v": "/year/2005"
-            }, {
-                "n": "2004",
-                "v": "/year/2004"
-            }, {
-                "n": "2003",
-                "v": "/year/2003"
-            }, {
-                "n": "2002",
-                "v": "/year/2002"
-            }, {
-                "n": "2001",
-                "v": "/year/2001"
-            }, {
-                "n": "2000",
-                "v": "/year/2000"
-            }, {
-                "n": "1999",
-                "v": "/year/1999"
-            }, {
-                "n": "1998",
-                "v": "/year/1998"
-            }]
-        }, {
-            "key": "by",
-            "name": "排序",
-            "value": [{
-                "n": "时间",
-                "v": "/by/time"
-            }, {
-                "n": "人气",
-                "v": "/by/hits"
-            }, {
-                "n": "评分",
-                "v": "/by/score"
-            }]
-        }],
-        "24": [{
-            "key": "class",
-            "name": "类型",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "搞笑",
-                "v": "/class/搞笑"
-            }, {
-                "n": "经典",
-                "v": "/class/经典"
-            }, {
-                "n": "热血",
-                "v": "/class/热血"
-            }, {
-                "n": "催泪",
-                "v": "/class/催泪"
-            }, {
-                "n": "治愈",
-                "v": "/class/治愈"
-            }, {
-                "n": "猎奇",
-                "v": "/class/猎奇"
-            }, {
-                "n": "励志",
-                "v": "/class/励志"
-            }, {
-                "n": "战斗",
-                "v": "/class/战斗"
-            }, {
-                "n": "后宫",
-                "v": "/class/后宫"
-            }, {
-                "n": "机战",
-                "v": "/class/机战"
-            }, {
-                "n": "恋爱",
-                "v": "/class/恋爱"
-            }, {
-                "n": "百合",
-                "v": "/class/百合"
-            }, {
-                "n": "科幻",
-                "v": "/class/科幻"
-            }, {
-                "n": "奇幻",
-                "v": "/class/奇幻"
-            }, {
-                "n": "推理",
-                "v": "/class/推理"
-            }, {
-                "n": "校园",
-                "v": "/class/校园"
-            }, {
-                "n": "运动",
-                "v": "/class/运动"
-            }, {
-                "n": "魔法",
-                "v": "/class/魔法"
-            }, {
-                "n": "历史",
-                "v": "/class/历史"
-            }, {
-                "n": "伪娘",
-                "v": "/class/伪娘"
-            }, {
-                "n": "美少女",
-                "v": "/class/美少女"
-            }, {
-                "n": "萝莉",
-                "v": "/class/萝莉"
-            }, {
-                "n": "亲子",
-                "v": "/class/亲子"
-            }, {
-                "n": "青春",
-                "v": "/class/青春"
-            }, {
-                "n": "冒险",
-                "v": "/class/冒险"
-            }, {
-                "n": "竞技",
-                "v": "/class/竞技"
-            }]
-        }, {
-            "key": "area",
-            "name": "地区",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "大陆",
-                "v": "/area/大陆"
-            }, {
-                "n": "美国",
-                "v": "/area/美国"
-            }, {
-                "n": "韩国",
-                "v": "/area/韩国"
-            }, {
-                "n": "日本",
-                "v": "/area/日本"
-            }, {
-                "n": "泰国",
-                "v": "/area/泰国"
-            }, {
-                "n": "新加坡",
-                "v": "/area/新加坡"
-            }, {
-                "n": "马来西亚",
-                "v": "/area/马来西亚"
-            }, {
-                "n": "印度",
-                "v": "/area/印度"
-            }, {
-                "n": "英国",
-                "v": "/area/英国"
-            }, {
-                "n": "法国",
-                "v": "/area/法国"
-            }, {
-                "n": "加拿大",
-                "v": "/area/加拿大"
-            }, {
-                "n": "西班牙",
-                "v": "/area/西班牙"
-            }, {
-                "n": "俄罗斯",
-                "v": "/area/俄罗斯"
-            }, {
-                "n": "其它",
-                "v": "/area/其它"
-            }]
-        }, {
-            "key": "year",
-            "name": "年代",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "2026",
-                "v": "/year/2026"
-            }, {
-                "n": "2025",
-                "v": "/year/2025"
-            }, {
-                "n": "2024",
-                "v": "/year/2024"
-            }, {
-                "n": "2023",
-                "v": "/year/2023"
-            }, {
-                "n": "2022",
-                "v": "/year/2022"
-            }, {
-                "n": "2021",
-                "v": "/year/2021"
-            }, {
-                "n": "2020",
-                "v": "/year/2020"
-            }, {
-                "n": "2019",
-                "v": "/year/2019"
-            }, {
-                "n": "2018",
-                "v": "/year/2018"
-            }, {
-                "n": "2017",
-                "v": "/year/2017"
-            }, {
-                "n": "2016",
-                "v": "/year/2016"
-            }, {
-                "n": "2015",
-                "v": "/year/2015"
-            }, {
-                "n": "2014",
-                "v": "/year/2014"
-            }, {
-                "n": "2013",
-                "v": "/year/2013"
-            }, {
-                "n": "2012",
-                "v": "/year/2012"
-            }, {
-                "n": "2011",
-                "v": "/year/2011"
-            }, {
-                "n": "2010",
-                "v": "/year/2010"
-            }, {
-                "n": "2009",
-                "v": "/year/2009"
-            }, {
-                "n": "2008",
-                "v": "/year/2008"
-            }, {
-                "n": "2007",
-                "v": "/year/2007"
-            }, {
-                "n": "2006",
-                "v": "/year/2006"
-            }, {
-                "n": "2005",
-                "v": "/year/2005"
-            }, {
-                "n": "2004",
-                "v": "/year/2004"
-            }, {
-                "n": "2003",
-                "v": "/year/2003"
-            }, {
-                "n": "2002",
-                "v": "/year/2002"
-            }, {
-                "n": "2001",
-                "v": "/year/2001"
-            }, {
-                "n": "2000",
-                "v": "/year/2000"
-            }, {
-                "n": "1999",
-                "v": "/year/1999"
-            }, {
-                "n": "1998",
-                "v": "/year/1998"
-            }]
-        }, {
-            "key": "by",
-            "name": "排序",
-            "value": [{
-                "n": "时间",
-                "v": "/by/time"
-            }, {
-                "n": "人气",
-                "v": "/by/hits"
-            }, {
-                "n": "评分",
-                "v": "/by/score"
-            }]
-        }],
-        "22": [{
-            "key": "class",
-            "name": "类型",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "搞笑",
-                "v": "/class/搞笑"
-            }, {
-                "n": "经典",
-                "v": "/class/经典"
-            }, {
-                "n": "热血",
-                "v": "/class/热血"
-            }, {
-                "n": "催泪",
-                "v": "/class/催泪"
-            }, {
-                "n": "治愈",
-                "v": "/class/治愈"
-            }, {
-                "n": "猎奇",
-                "v": "/class/猎奇"
-            }, {
-                "n": "励志",
-                "v": "/class/励志"
-            }, {
-                "n": "战斗",
-                "v": "/class/战斗"
-            }, {
-                "n": "后宫",
-                "v": "/class/后宫"
-            }, {
-                "n": "机战",
-                "v": "/class/机战"
-            }, {
-                "n": "恋爱",
-                "v": "/class/恋爱"
-            }, {
-                "n": "百合",
-                "v": "/class/百合"
-            }, {
-                "n": "科幻",
-                "v": "/class/科幻"
-            }, {
-                "n": "奇幻",
-                "v": "/class/奇幻"
-            }, {
-                "n": "推理",
-                "v": "/class/推理"
-            }, {
-                "n": "校园",
-                "v": "/class/校园"
-            }, {
-                "n": "运动",
-                "v": "/class/运动"
-            }, {
-                "n": "魔法",
-                "v": "/class/魔法"
-            }, {
-                "n": "历史",
-                "v": "/class/历史"
-            }, {
-                "n": "伪娘",
-                "v": "/class/伪娘"
-            }, {
-                "n": "美少女",
-                "v": "/class/美少女"
-            }, {
-                "n": "萝莉",
-                "v": "/class/萝莉"
-            }, {
-                "n": "亲子",
-                "v": "/class/亲子"
-            }, {
-                "n": "青春",
-                "v": "/class/青春"
-            }, {
-                "n": "冒险",
-                "v": "/class/冒险"
-            }, {
-                "n": "竞技",
-                "v": "/class/竞技"
-            }]
-        }, {
-            "key": "area",
-            "name": "地区",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "日本",
-                "v": "/area/日本"
-            }, {
-                "n": "欧美",
-                "v": "/area/欧美"
-            }, {
-                "n": "其他",
-                "v": "/area/其他"
-            }]
-        }, {
-            "key": "year",
-            "name": "年代",
-            "value": [{
-                "n": "全部",
-                "v": ""
-            }, {
-                "n": "2026",
-                "v": "/year/2026"
-            }, {
-                "n": "2025",
-                "v": "/year/2025"
-            }, {
-                "n": "2024",
-                "v": "/year/2024"
-            }, {
-                "n": "2023",
-                "v": "/year/2023"
-            }, {
-                "n": "2022",
-                "v": "/year/2022"
-            }, {
-                "n": "2021",
-                "v": "/year/2021"
-            }, {
-                "n": "2020",
-                "v": "/year/2020"
-            }, {
-                "n": "2019",
-                "v": "/year/2019"
-            }, {
-                "n": "2018",
-                "v": "/year/2018"
-            }, {
-                "n": "2017",
-                "v": "/year/2017"
-            }, {
-                "n": "2016",
-                "v": "/year/2016"
-            }, {
-                "n": "2015",
-                "v": "/year/2015"
-            }, {
-                "n": "2014",
-                "v": "/year/2014"
-            }, {
-                "n": "2013",
-                "v": "/year/2013"
-            }, {
-                "n": "2012",
-                "v": "/year/2012"
-            }, {
-                "n": "2011",
-                "v": "/year/2011"
-            }, {
-                "n": "2010",
-                "v": "/year/2010"
-            }, {
-                "n": "2009",
-                "v": "/year/2009"
-            }, {
-                "n": "2008",
-                "v": "/year/2008"
-            }, {
-                "n": "2007",
-                "v": "/year/2007"
-            }, {
-                "n": "2006",
-                "v": "/year/2006"
-            }, {
-                "n": "2005",
-                "v": "/year/2005"
-            }, {
-                "n": "2004",
-                "v": "/year/2004"
-            }, {
-                "n": "2003",
-                "v": "/year/2003"
-            }, {
-                "n": "2002",
-                "v": "/year/2002"
-            }, {
-                "n": "2001",
-                "v": "/year/2001"
-            }, {
-                "n": "2000",
-                "v": "/year/2000"
-            }, {
-                "n": "1999",
-                "v": "/year/1999"
-            }, {
-                "n": "1998",
-                "v": "/year/1998"
-            }]
-        }, {
-            "key": "by",
-            "name": "排序",
-            "value": [{
-                "n": "时间",
-                "v": "/by/time"
-            }, {
-                "n": "人气",
-                "v": "/by/hits"
-            }, {
-                "n": "评分",
-                "v": "/by/score"
-            }]
-        }]
-    },
-    class_parse: '.fed-pops-list:eq(0)&&li:gt(0):lt(6);a&&Text;a&&href;.*/(.*?).html',
+import {dual, http} from "../lib/dual.js";
+
+const HOST = "https://qkan8.com";
+
+const CLASSES = [
+    {type_id: "33", type_name: "高清原碟"},
+    {type_id: "21", type_name: "日漫"},
+    {type_id: "20", type_name: "国语动漫"},
+    {type_id: "24", type_name: "劇場"},
+    {type_id: "50", type_name: "女频"}
+];
+
+const CLASS_NAMES = ["搞笑", "经典", "热血", "催泪", "治愈", "猎奇", "励志", "战斗", "后宫", "机战", "恋爱", "百合", "科幻", "奇幻", "推理", "校园", "运动", "魔法", "历史", "伪娘", "美少女", "萝莉", "亲子", "青春", "冒险", "竞技"];
+const YEAR_NAMES = ["2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012", "2011", "2010", "2009", "2008", "2007", "2006", "2005", "2004", "2003", "2002", "2001", "2000", "1999", "1998"];
+const AREA_NAMES = ["大陆", "美国", "韩国", "日本", "泰国", "新加坡", "马来西亚", "印度", "英国", "法国", "加拿大", "西班牙", "俄罗斯", "其它"];
+
+function values(names, prefix) {
+    return [{n: "全部", v: ""}].concat(names.map(n => ({n: n, v: prefix + n})));
 }
+
+const CLASS_OPTS = values(CLASS_NAMES, "/class/");
+const YEAR_OPTS = values(YEAR_NAMES, "/year/");
+const AREA_OPTS = values(AREA_NAMES, "/area/");
+const BY_OPTS = [{n: "时间", v: "/by/time"}, {n: "人气", v: "/by/hits"}, {n: "评分", v: "/by/score"}];
+
+function filterOf(withArea) {
+    const filter = [
+        {key: "class", name: "类型", value: CLASS_OPTS},
+        {key: "year", name: "年代", value: YEAR_OPTS},
+        {key: "by", name: "排序", value: BY_OPTS}
+    ];
+    if (withArea) filter.splice(1, 0, {key: "area", name: "地区", value: AREA_OPTS});
+    return filter;
+}
+
+const FILTERS = {
+    "33": filterOf(false),
+    "21": filterOf(true),
+    "24": filterOf(true),
+    "50": filterOf(true)
+};
+
+function strip(text) {
+    return String(text || "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .trim();
+}
+
+function b64(src) {
+    const table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const s = String(src || "").replace(/[^A-Za-z0-9+/=]/g, "").replace(/=+$/, "");
+    let out = "";
+    for (let i = 0; i < s.length; i += 4) {
+        const ch2 = s.charAt(i + 1);
+        const ch3 = s.charAt(i + 2);
+        const ch4 = s.charAt(i + 3);
+        const c2 = ch2 ? table.indexOf(ch2) : -1;
+        const c3 = ch3 ? table.indexOf(ch3) : -1;
+        const c4 = ch4 ? table.indexOf(ch4) : -1;
+        const n = (table.indexOf(s.charAt(i)) << 18) | (c2 << 12) | ((c3 & 63) << 6) | (c4 & 63);
+        out += String.fromCharCode((n >> 16) & 255);
+        if (c3 >= 0) out += String.fromCharCode((n >> 8) & 255);
+        if (c4 >= 0) out += String.fromCharCode(n & 255);
+    }
+    return out;
+}
+
+function parseList(html) {
+    const list = [];
+    const parts = String(html).split('class="fed-list-item').slice(1);
+    for (const it of parts) {
+        const id = (it.match(/\/vod\/detail\/id\/(\d+)\.html/) || [])[1];
+        if (!id) continue;
+        const name = strip((it.match(/class="fed-list-title[^"]*"[^>]*>([^<]*)</) || [])[1] || "");
+        if (!name) continue;
+        const pic = (it.match(/data-original="([^"]+)"/) || [])[1] || "";
+        const remark = strip((it.match(/class="fed-list-remarks[^"]*"[^>]*>([^<]*)</) || [])[1] || "");
+        list.push({vod_id: id, vod_name: name, vod_pic: pic, vod_remarks: remark});
+    }
+    return list;
+}
+
+function catUrl(tid, pg, extend) {
+    const fl = extend || {};
+    const path = (fl.area || "") + (fl.by || "") + (fl["class"] || "") + "/page/" + pg + (fl.year || "");
+    if (path === "/page/1") return HOST + "/index.php/vod/show/id/" + tid + ".html";
+    return HOST + "/index.php/vod/show/id/" + tid + path + ".html";
+}
+
+const logic = {
+    async init() {
+    },
+
+    async homeContent() {
+        let list = [];
+        try {
+            list = (await this.categoryContent("33", "1", false, {})).list || [];
+        } catch (e) {
+        }
+        return {class: CLASSES, filters: FILTERS, list: list};
+    },
+
+    async homeVideoContent() {
+        return {list: []};
+    },
+
+    async categoryContent(tid, pg, filter, extend) {
+        const page = parseInt(pg, 10) || 1;
+        const html = await http(catUrl(tid, page, extend));
+        const list = parseList(html);
+        return {page: page, pagecount: list.length >= 24 ? page + 1 : page, limit: list.length, total: list.length, list: list};
+    },
+
+    async searchContent(wd, quick, pg) {
+        const page = parseInt(pg, 10) || 1;
+        const html = await http(HOST + "/index.php/vod/search/page/" + page + "/wd/" + encodeURIComponent(wd) + ".html");
+        const list = [];
+        const parts = String(html).split('class="fed-deta-info').slice(1);
+        for (const it of parts) {
+            const id = (it.match(/\/vod\/detail\/id\/(\d+)\.html/) || [])[1];
+            if (!id) continue;
+            const name = strip((it.match(/<h1[^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/) || [])[1] || "");
+            if (!name) continue;
+            const pic = (it.match(/data-original="([^"]+)"/) || [])[1] || "";
+            const remark = strip((it.match(/class="fed-list-remarks[^"]*"[^>]*>([^<]*)</) || [])[1] || "");
+            list.push({vod_id: id, vod_name: name, vod_pic: pic, vod_remarks: remark});
+        }
+        return {page: page, pagecount: list.length ? page + 1 : page, limit: list.length, total: list.length, list: list};
+    },
+
+    async detailContent(ids) {
+        const raw = String(Array.isArray(ids) ? ids[0] : ids);
+        const id = (raw.match(/\/id\/(\d+)\.html/) || raw.match(/^(\d+)$/) || [])[1] || raw;
+        let name = "";
+        let pic = "";
+        let content = "";
+        let remarks = "";
+        const tabs = [];
+        const playFrom = [];
+        const playUrls = [];
+        try {
+            const html = await http(HOST + "/index.php/vod/detail/id/" + id + ".html");
+            name = strip((html.match(/<h1[^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/) || [])[1] || "");
+            pic = (html.match(/class="fed-deta-images[\s\S]{0,400}?data-original="([^"]+)"/) || [])[1] || "";
+            content = strip((html.match(/class="fed-part-esan">[\s\S]*?<\/span>([\s\S]*?)<\/div>/) || [])[1] || "");
+            remarks = strip((html.match(/class="fed-list-remarks[^"]*"[^>]*>([^<]*)</) || [])[1] || "");
+            const tabRe = /<li class="fed-play-btns[^"]*"[^>]*>\s*<a[^>]*>([^<]*)<\/a>/g;
+            let m;
+            while ((m = tabRe.exec(html))) tabs.push(strip(m[1]));
+            const items = String(html).split(/<div class="fed-play-item/).slice(1);
+            for (let i = 0; i < items.length; i++) {
+                const links = [];
+                const re = /<a[^>]+href="(\/index\.php\/vod\/play\/[^"]+)"[^>]*>([^<]*)<\/a>/g;
+                let n;
+                while ((n = re.exec(items[i]))) links.push(strip(n[2]) + "$" + HOST + n[1]);
+                if (links.length) {
+                    playFrom.push(tabs[i] || ("线路" + (i + 1)));
+                    playUrls.push(links.join("#"));
+                }
+            }
+        } catch (e) {
+        }
+        return {
+            list: [{
+                vod_id: raw,
+                vod_name: name,
+                vod_pic: pic,
+                type_name: "",
+                vod_year: "",
+                vod_area: "",
+                vod_actor: "",
+                vod_director: "",
+                vod_content: content,
+                vod_remarks: remarks,
+                vod_play_from: playFrom.join("$$$"),
+                vod_play_url: playUrls.join("$$$")
+            }]
+        };
+    },
+
+    async playerContent(flag, id) {
+        const page = String(id || "");
+        try {
+            const html = await http(page.indexOf("http") === 0 ? page : HOST + page);
+            const data = (html.match(/data-play="([^"]*)"/) || [])[1] || "";
+            const url = data ? b64(data.slice(3)) : "";
+            if (url && url.indexOf("http") === 0) return {parse: 0, jx: 0, url: url};
+        } catch (e) {
+        }
+        return {parse: 0, jx: 1, url: page.indexOf("http") === 0 ? page : HOST + page};
+    }
+};
+
+export default dual(logic);
