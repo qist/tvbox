@@ -5484,62 +5484,102 @@ def _hg_home_sections():
 
 
 _HG_SEARCH_PRIMED = [False]
+# 2026-12：/api/search/result/ 上了字节 bdms 风控（X-TT-System-Error 3），
+# 普通请求稳定 403/444；一旦撞上就不要再每个关键词都白试一次。
+_HG_SEARCH_BLOCKED = [False]
+
+
+def _search_result_api(key: str, page: int = 1):
+    """官网搜索结果接口；被封时返回 None 并置位 _HG_SEARCH_BLOCKED。"""
+    params = {"aid": "8662", "query": str(key or ""), "page": str(max(1, int(page or 1)))}
+    try:
+        r = _hg_session().get(SITE + "/api/search/result/", params=params, timeout=8,
+                              headers={"Accept": "application/json, text/plain, */*"})
+    except Exception:
+        return None
+    if r.status_code in (403, 444):
+        _HG_SEARCH_BLOCKED[0] = True
+        return None
+    if r.status_code != 200:
+        return None
+    try:
+        data = r.json()
+    except Exception:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _search_suggest(key: str) -> dict:
+    """搜索联想接口（未被 bdms 拦截），video_data 里带 series_id/封面/集数。
+
+    2026-12 实测：/api/search/suggestion/ 匿名可用，且短剧命中的 video_data
+    就是完整的 series 元数据；common_query 的 1_/10_ 哈希不是 series_id，
+    详情页打不开，这里直接过滤。
+    """
+    empty = {"searchList": [], "totalCount": 0, "totalPages": 1, "hasMore": False}
+    try:
+        r = _hg_session().get(SITE + "/api/search/suggestion/", params={"query": str(key or "")},
+                              timeout=8, headers={"Accept": "application/json, text/plain, */*"})
+        if r.status_code != 200:
+            return empty
+        data = r.json()
+    except Exception:
+        return empty
+    rows = []
+    seen = set()
+    for x in data.get("suggestionList") or []:
+        if not isinstance(x, dict):
+            continue
+        vd = x.get("video_data") if isinstance(x.get("video_data"), dict) else {}
+        sid = str(vd.get("series_id") or x.get("keyword") or "")
+        if not sid.isdigit() or sid in seen:
+            continue
+        seen.add(sid)
+        row = dict(x)
+        row["keyword"] = sid
+        rows.append(row)
+    if not rows:
+        return empty
+    return {"searchList": rows, "totalCount": len(rows), "totalPages": 1, "hasMore": False}
 
 
 def _search_api(key: str, page: int = 1) -> dict:
-    """官网搜索接口 /api/search/result（搜索页已改客户端渲染，SSR 无数据）。
+    """搜索：官网 result 接口优先，被 bdms 风控后自动切联想接口。
 
-    原来每次搜索都先抓一遍 586KB 的首页拿 ttwid，一部十季剧要搜七八次，
-    白花七八个首页请求（实测每次 250~1200ms）。现在复用线程本地 session 直连搜索，
-    真的返回空列表时才补一次首页 cookie 重试，且每个进程只补一次。
+    搜索页已改成客户端渲染，result 接口现在要 bdms 签名；联想接口仍然匿名。
+    一部十季剧要搜七八次，result 一旦 444 就永久置位，后面直接走联想，
+    避免每个季度都白挨一次 403。
     """
     empty = {"searchList": [], "totalCount": 0, "totalPages": 1, "hasMore": False}
-    params = {"aid": "8662", "query": str(key or ""), "page": str(max(1, int(page or 1)))}
-
-    def _once():
-        try:
-            r = _hg_session().get(SITE + "/api/search/result", params=params, timeout=8,
-                                  headers={"Accept": "application/json, text/plain, */*"})
-            if r.status_code != 200:
-                return None
-            return r.json()
-        except Exception:
-            return None
-
-    data = _once()
-    try:
-        if not (isinstance(data, dict) and data.get("searchList")) and not _HG_SEARCH_PRIMED[0]:
+    if not _HG_SEARCH_BLOCKED[0]:
+        data = _search_result_api(key, page)
+        if data and data.get("searchList"):
+            try:
+                total_pages = int(data.get("totalPages") or 1)
+            except Exception:
+                total_pages = 1
+            try:
+                total_count = int(data.get("totalCount") or 0)
+            except Exception:
+                total_count = 0
+            return {"searchList": data.get("searchList") or [], "totalCount": total_count,
+                    "totalPages": max(1, total_pages), "hasMore": bool(data.get("hasMore"))}
+        if not _HG_SEARCH_PRIMED[0] and not _HG_SEARCH_BLOCKED[0]:
             # 极少数情况下上游要 ttwid 才回数据：补一次首页再试（仅一次）
             _HG_SEARCH_PRIMED[0] = True
             try:
                 _hg_session().get(SITE + "/", timeout=8)
             except Exception:
                 pass
-            data = _once()
-    except Exception:
-        data = data if isinstance(data, dict) else None
-    if not isinstance(data, dict):
-        return empty
-    try:
-        rows = data.get("searchList") or []
-        if not isinstance(rows, list) or not rows:
-            return empty
-        try:
-            total_pages = int(data.get("totalPages") or 1)
-        except Exception:
-            total_pages = 1
-        try:
-            total_count = int(data.get("totalCount") or 0)
-        except Exception:
-            total_count = 0
-        return {
-            "searchList": rows,
-            "totalCount": total_count,
-            "totalPages": max(1, total_pages),
-            "hasMore": bool(data.get("hasMore")),
-        }
-    except Exception:
-        return empty
+            data = _search_result_api(key, page)
+            if data and data.get("searchList"):
+                try:
+                    total_count = int(data.get("totalCount") or 0)
+                except Exception:
+                    total_count = 0
+                return {"searchList": data.get("searchList") or [], "totalCount": total_count,
+                        "totalPages": 1, "hasMore": bool(data.get("hasMore"))}
+    return _search_suggest(key)
 
 
 def _search_loader(key: str, page: int = 1) -> dict:
