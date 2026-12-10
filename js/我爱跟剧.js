@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // http://fabu.timiys.vip
 // 搜索数字验证
 muban.mxone5.二级.desc = '.video-info-items:eq(3)&&Text;;;.video-info-actor:eq(1)&&Text;.video-info-actor:eq(0)&&Text';
@@ -43,3 +44,4 @@ var rule = {
     detailUrl: '/video/fyid.html', //非必填,二级详情拼接链接
     搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

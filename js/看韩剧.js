@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图.二级.title = 'h1&&Text;.data--span:eq(5)&&Text';
 muban.首图.二级.desc = '.data:eq(4)&&Text;;;.data--span:eq(3)&&Text;.data--span:eq(2)&&Text';
 muban.首图.二级.lists = '.myui-content__list:eq(#id) li:not(:matches(APP秒播))';
@@ -39,3 +40,4 @@ var rule = {
     `,
     搜索: '.myui-vodlist__media.clearfix li;a&&title;.lazyload&&data-original;.pic-text&&Text;a&&href;.text-muted:eq(-1)&&Text',
 }
+export default makeRule(rule);

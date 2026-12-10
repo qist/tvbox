@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图2.二级.title = '.pic&&title;.data--span:eq(0)&&Text';
 muban.首图2.二级.desc = ';;;.data--span:eq(1)&&Text;.data--span:eq(2)&&Text';
 muban.首图2.二级.content = '.desc--a&&Text';
@@ -39,3 +40,4 @@ var rule = {
     图片来源: '@Referer=https://www.7xiady.cc/',
     搜索: 'ul.stui-vodlist&&li;a&&title;.lazyload&&data-original;.pic-text&&Text;a&&href',
 }
+export default makeRule(rule);

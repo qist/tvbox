@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '348电影网',
 	host: 'https://www.348z.com',
@@ -59,3 +60,4 @@ var rule = {
 	},
 	搜索: '.pack-packcover.returl.list-top-b;*;*;*;*',
 }
+export default makeRule(rule);

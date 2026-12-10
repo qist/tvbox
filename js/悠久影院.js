@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图2.二级.title = 'h1&&Text;.data--span:eq(3)&&Text';
 muban.首图2.二级.desc = '.data:eq(0)&&Text;;;.data--span:eq(1)&&Text;.data--span:eq(2)&&Text';
 muban.首图2.二级.重定向 = 'js:let url = jsp.pd(html,"a.btn-primary&&href");log(url);html = request(url)';
@@ -42,3 +43,4 @@ var rule = {
     // 搜索: muban.首图2.搜索1,
     搜索: 'ul.stui-vodlist&&li;a&&title;.lazyload&&data-original;.pic-text&&Text;a&&href',
 }
+export default makeRule(rule);

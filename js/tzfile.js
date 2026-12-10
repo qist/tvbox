@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'团长资源',
 	host:'https://t-rex.tzfile.com',
@@ -128,3 +129,4 @@ dlist.forEach(function(it){
 setResult(d);
 `,
 }
+export default makeRule(rule);

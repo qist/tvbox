@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'MP4电影[磁]',
 	host:'https://www.mp4us.com',
@@ -176,3 +177,4 @@ dlist.forEach(function(it){
 setResult(d);
 `,
 }
+export default makeRule(rule);

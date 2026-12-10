@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图2.二级.title = '.v-thumb&&title;.data--span:eq(0)&&Text';
 muban.首图2.二级.desc = '.data:eq(3)&&Text;;;.data--span:eq(1)&&Text;.data--span:eq(2)&&Text';
 muban.首图2.二级.content = '.desc.hidden-xs--a&&Text';
@@ -26,3 +27,4 @@ var rule = {
     class_parse: '.stui-header__menu&&li;a&&Text;a&&href;.*/(\\w+)/',
     搜索: muban.首图2.搜索2,
 }
+export default makeRule(rule);

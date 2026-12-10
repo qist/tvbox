@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'酷吧[磁]',
 	host:'https://www.kuba222.com',
@@ -186,3 +187,4 @@ dlist.forEach(function(it){
 setResult(d);
 `,
 }
+export default makeRule(rule);

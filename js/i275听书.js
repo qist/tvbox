@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: 'i275听书',
     host: 'https://m.ting275.com',
@@ -30,3 +31,4 @@ var rule = {
     },
     搜索:'*',
 }
+export default makeRule(rule);

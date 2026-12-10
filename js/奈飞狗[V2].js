@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '奈飞狗[v2]', // csp_AppYsV2
 	host: 'https://netflixdog.club/api.php/app/',
@@ -302,3 +303,4 @@ var rule = {
 		setResult(d);
 	`,
 }
+export default makeRule(rule);

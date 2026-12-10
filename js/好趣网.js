@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'好趣网',
 	编码:'GBK',//不填就默认utf-8
@@ -30,3 +31,4 @@ var rule = {
 	},
 	搜索: 'div.list-box.J-medal&&li;a&&Text;;;a&&href',
 }
+export default makeRule(rule);

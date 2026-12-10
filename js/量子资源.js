@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '量子资源',
     host: 'https://cj.lzcaiji.com',
@@ -85,3 +86,4 @@ var rule = {
         setResult(d);
     `,
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule={
             title: '中國人',
             host: 'https://chinaqtv.co',
@@ -22,3 +23,4 @@ var rule={
                 "lists": "body&&.items:eq(#id) li"
             },
  }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图2.二级.desc = 'p.data:eq(-1)&&Text;;;p.data:eq(-2)&&Text;p.data:eq(-3)&&Text';
 muban.首图2.二级.tabs = '.stui-vodlist__head h4';
 var rule = {
@@ -46,3 +47,4 @@ var rule = {
     `,
     搜索: '.stui-vodlist li;a&&title;.lazyload&&data-original;.pic-text&&Text;a&&href',
 }
+export default makeRule(rule);

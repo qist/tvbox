@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图2.二级.desc = '.data:eq(3)&&Text;;;.data:eq(1)&&Text;.data:eq(2)&&Text';
 var rule = {
 	title: '在线之家',
@@ -62,3 +63,4 @@ var rule = {
 		}
 	`,
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索只能用"繁体字"
 var rule = {
 	title: '剧迷su',
@@ -61,3 +62,4 @@ var rule = {
 	},
 	搜索: '#content&&div.details-info-min;*;*;.hidden-lg&&Text;*',
 }
+export default makeRule(rule);

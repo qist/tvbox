@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'兔小贝',
     host:'https://www.tuxiaobei.com',
@@ -24,3 +25,4 @@ var rule = {
     二级:'*',
     搜索:'.list-con&&.items;.text&&Text;mip-img&&src;.time&&Text;a&&href',
 }
+export default makeRule(rule);

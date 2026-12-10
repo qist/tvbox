@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 地址发布页 https://gfys.top
 
 var rule = {
@@ -77,3 +78,4 @@ var rule = {
     },
     搜索: '.ewave-vodlist__media&&li;*;*;;*',
 }
+export default makeRule(rule);

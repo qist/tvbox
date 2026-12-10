@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.mxone5.二级.desc = '.title-info&&Text;.tag-link:eq(2)&&Text;.tag-link:eq(3)&&Text;;';
 var rule = {
 	title: '爱壹帆[飞]',
@@ -40,3 +41,4 @@ var rule = {
         }
     `,
 }
+export default makeRule(rule);

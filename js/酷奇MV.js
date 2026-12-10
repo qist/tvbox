@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'酷奇MV',
     host:'https://www.kuqimv.com',
@@ -23,3 +24,4 @@ var rule = {
     二级:'*',
     搜索:'.video_list&&li;a&&title;;.singer&&Text;a&&href;.t_03:eq(1)&&Text',
 }
+export default makeRule(rule);

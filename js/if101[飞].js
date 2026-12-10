@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: 'if101[飞]',
 	// host:'https://olevod.live',
@@ -65,3 +66,4 @@ var rule = {
 	// 搜索:'.hl-list-wrap&&.hl-item-pic;*;*;*;*',
 	搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

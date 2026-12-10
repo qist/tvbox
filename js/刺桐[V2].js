@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '刺桐[V2]', // csp_AppYsV2
 	host: 'http://cms.cttv.vip/api.php/app/',
@@ -318,3 +319,4 @@ var rule = {
 		setResult(d);
 	`,
 }
+export default makeRule(rule);

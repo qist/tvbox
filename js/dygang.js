@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'电影港[磁]',
 	编码:'gb2312',
@@ -210,3 +211,4 @@ dlist.forEach(function(it){
 setResult(d);
 `,
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 发布页 https://www.nmdvd.com/
 var rule = {
 	title: '农民影视',
@@ -59,3 +60,4 @@ var rule = {
 	// 	}
 	// `,
 }
+export default makeRule(rule);

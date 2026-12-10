@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.mxone5.二级.title = '.video-cover&&img&&alt;.video-info-aux&&Text';
 muban.mxone5.二级.desc = '.video-info-items:eq(3)&&Text;;;.video-info-actor:eq(0)&&Text;.video-info-actor:eq(1)&&Text';
 var rule = {
@@ -26,4 +27,4 @@ var rule = {
 	detailUrl:'/vod/detail/id/fyid.html', //非必填,二级详情拼接链接
 	搜索:'json:list;name;pic;;id',
 }
-
+export default makeRule(rule);

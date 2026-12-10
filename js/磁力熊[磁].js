@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'磁力熊[磁]',
 	host:'https://www.cilixiong.com',
@@ -99,3 +100,4 @@ var rule = {
 	},
 	搜索:'.col;h2&&Text;.card-img&&style;.me-auto&&Text;a&&href',
 }
+export default makeRule(rule);

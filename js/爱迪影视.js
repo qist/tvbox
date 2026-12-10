@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '爱迪影视',
     host: 'https://adys.tv',
@@ -51,3 +52,4 @@ var rule = {
     },
     搜索: '.vodlist.clearfix li;*;*;*;*',
 }
+export default makeRule(rule);

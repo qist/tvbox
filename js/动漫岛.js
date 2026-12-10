@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '动漫岛',
     // host:'http://www.dmd85.com',
@@ -30,3 +31,4 @@ var rule = {
     },
     搜索: '*',
 }
+export default makeRule(rule);

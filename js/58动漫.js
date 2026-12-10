@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.vfed.二级.title = 'h1&&Text;.fed-col-md3:eq(0)&&Text';
 muban.vfed.二级.desc = '.fed-col-md3:eq(3)&&Text;;;.fed-col-md6--span:eq(0)&&Text;.fed-col-md6--span:eq(1)&&Text';
 muban.vfed.二级.tabs = '.nav-tabs&&li';
@@ -26,3 +27,4 @@ var rule = {
     搜索: '.fed-list-item;a&&title;a&&data-original;.fed-list-remarks&&Text;a&&href',
     lazy: '`js:input = request(input).match(/var now="(.*?)"/)[1];',
 }
+export default makeRule(rule);

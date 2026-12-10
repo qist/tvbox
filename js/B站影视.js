@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索验证
 var rule = {
     title: 'B站影视',
@@ -66,3 +67,4 @@ var rule = {
     // 搜索:'.movie-list-body&&.vod-search-list;*;*;.getop&&Text;*',
     搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

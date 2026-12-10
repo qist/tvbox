@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: 'TVB云播',
 	//模板:'mxpro',
@@ -47,3 +48,4 @@ var rule = {
 	},
 	搜索: 'ul.myui-vodlist__media li;*;*;*;*',
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 globalThis.getTime = function(){
 let ts= Math.round(new Date().getTime()/1000).toString();
 log('获取时间戳:'+ts);
@@ -235,3 +236,4 @@ var rule = {
     });
     setResult(d);`,
 }
+export default makeRule(rule);

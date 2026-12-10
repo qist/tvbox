@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '555电影[V2]', // csp_AppYsV2
 	host: 'https://www.555dyy.top',
@@ -303,3 +304,4 @@ var rule = {
 		setResult(d);
 	`,
 }
+export default makeRule(rule);

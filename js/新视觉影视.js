@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 新视觉影院新发布页： https://www.5280.fun
 // 搜索数字验证 > 通过drpy_ocr验证码接口过验证OK
 
@@ -46,3 +47,4 @@ var rule = {
 		}
 	`,
 }
+export default makeRule(rule);

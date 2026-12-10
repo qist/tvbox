@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '宝片[V2]', // csp_AppYsV2
 	host: 'https://zpsps.com/api.php/app/',
@@ -305,3 +306,4 @@ var rule = {
 		setResult(d);
 	`,
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'6V新版[磁]',
 	host:'http://www.xb6v.com',
@@ -63,3 +64,4 @@ var rule = {
 	},
 	搜索: '*',
 }
+export default makeRule(rule);

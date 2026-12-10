@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'斗鱼直播',
     host:'https://m.douyu.com',
@@ -196,3 +197,4 @@ var rule = {
         }
     `,
 }
+export default makeRule(rule);

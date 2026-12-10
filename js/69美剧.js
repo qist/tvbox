@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.mxone5.二级.desc = '.video-info-items:eq(3)&&Text;;;.video-info-actor:eq(1)&&Text;.video-info-actor:eq(0)&&Text';
 muban.mxone5.二级.lists = '.scroll-box-y:eq(#id) a';
 var rule = {
@@ -18,3 +19,4 @@ var rule = {
     class_parse: '.nav-menu-items&&li:gt(0):lt(5);a&&Text;a&&href;.*/(\\d+).html',
     lazy: "js:var html=JSON.parse(request(input).match(/r player_.*?=(.*?)</)[1]);var url=html.url;if(html.encrypt=='1'){url=unescape(url)}else if(html.encrypt=='2'){url=unescape(base64Decode(url))}if(/m3u8|mp4/.test(url)){input=url}else{input}",
 }
+export default makeRule(rule);

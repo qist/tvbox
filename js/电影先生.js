@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 /**
  * 电影先生 地址发布页
  * http://dyxs.me
@@ -62,3 +63,4 @@ var rule = {
     tab_order: ['BF节点', 'HD节点', 'KK节点', 'LZ节点', 'FF节点', 'haiwaikan', 'gsm3u8', 'zuidam3u8', 'BJ节点', 'snm3u8', 'wolong', 'xlm3u8', 'yhm3u8'],
     tab_rename: { 'BF节点': '暴风', 'HD节点': '优质', 'KK节点': '快看', 'LZ节点': '量子', 'FF节点': '非凡', 'haiwaikan': '海外看', 'gsm3u8': '光速', 'zuidam3u8': '最大', 'BJ节点': '八戒', 'snm3u8': '索尼', 'wolong': '卧龙', 'xlm3u8': '新浪', 'yhm3u8': '樱花', 'TK节点': '天空', 'jsm3u8': '极速', 'WJ节点': '无尽', 'SD节点': '闪电', 'kcm3u8': '快车', 'jinyingm3u8': '金鹰', 'fsm3u8': '飞速', 'tpm3u8': '淘片', 'lem3u8': '鱼乐', 'DB节点': '百度', 'tomm3u8': '番茄', 'UK节点': 'U酷', 'ikm3u8': '爱坤', 'hnzym3u8': '红牛资源', 'HN节点': '红牛', '68zy_m3u8': '68', 'kdm3u8': '酷点', 'bdxm3u8': '北斗星', 'TX节点': 'qq', 'YK节点': 'youku', 'QY节点': 'qiyi', 'BL节点': 'bilibili', 'MG节点': 'mgtv', 'XG节点': 'xigua', 'LG节点': 'lg' },
 }
+export default makeRule(rule);

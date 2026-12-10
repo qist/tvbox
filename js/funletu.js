@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'趣盘搜[夸]',
 	host:'https://v.funletu.com',
@@ -84,3 +85,4 @@ for(const it in json["data"]){
 setResult(d);
 `,
 }
+export default makeRule(rule);

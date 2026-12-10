@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索验证
 muban.mxpro.二级.desc = '.module-info-item:eq(4)&&Text;;;.module-info-item-content:eq(1)&&Text;.module-info-item-content:eq(0)&&Text';
 var rule = {
@@ -41,3 +42,4 @@ var rule = {
 	detailUrl: '/voddetail/fyid.html', //非必填,二级详情拼接链接
 	搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

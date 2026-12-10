@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'88看球',
     // host:'http://www.88kanqiu.cc',
@@ -59,3 +60,4 @@ var rule = {
     },
     搜索: "",
 };
+export default makeRule(rule);

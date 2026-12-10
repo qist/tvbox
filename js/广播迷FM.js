@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'广播迷FM',
 	host:'http://www.guangbomi.com',
@@ -40,3 +41,4 @@ var rule = {
 	},
 	搜索: 'body .ax-item-block;.ax-title&&Text;.ax-img&&style;.ax-color-des:eq(1)&&Text;*',
 }
+export default makeRule(rule);

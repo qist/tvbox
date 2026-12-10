@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'童趣',
 	host:'https://www.boosj.com',
@@ -68,3 +69,4 @@ var rule = {
 	detailUrl:'/fyid.html',
 	搜索: 'json:body.result;resourceName;imageUrl;intro;id;clickNumStr',
 }
+export default makeRule(rule);

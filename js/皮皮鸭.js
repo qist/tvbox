@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 地址发布页 https://www.ppydy.com
 // 一级筛选 数字验证
 
@@ -60,3 +61,4 @@ var rule = {
 	一级:'.public-list-box;a&&title;.lazy&&data-original;.hide&&Text;a&&href',
 	// 一级:'json:list;vod_name;vod_pic;vod_remarks;vod_id',
 }
+export default makeRule(rule);

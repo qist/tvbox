@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 地址发布页 https://www.bttwo.vip/
 var rule = {
     title:'两个BT',
@@ -38,3 +39,4 @@ var rule = {
     },
     搜索:'*',
 }
+export default makeRule(rule);

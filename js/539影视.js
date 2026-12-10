@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索数字验证
 muban.首图2.二级.desc = '.data:eq(1)&&Text;.data:eq(3)&&Text;.data:eq(2)&&Text;.data:eq(5)&&Text;.data:eq(4)&&Text';
 muban.首图2.二级.tabs = '.nav.nav-tabs&&li';
@@ -33,3 +34,4 @@ var rule = {
 	detailUrl: '/voddetail/fyid.html', //非必填,二级详情拼接链接
 	搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

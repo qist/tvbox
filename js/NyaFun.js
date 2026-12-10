@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.短视2.二级.img = '.detail-pic&&img&&data-src';
 var rule = {
     title: 'NyaFun',
@@ -11,3 +12,4 @@ var rule = {
     推荐:'.border-box .public-list-box;a&&title;.lazy&&data-src;.public-list-prb&&Text;a&&href',
     double: false, // 推荐内容是否双层定位
 }
+export default makeRule(rule);

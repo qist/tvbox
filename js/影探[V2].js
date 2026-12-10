@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '影探[V2]', // csp_AppYsV2
 	// host: 'http://ytcms.lyyytv.cn/api.php/app/',
@@ -262,3 +263,4 @@ var rule = {
 		setResult(d);
 	`,
 }
+export default makeRule(rule);

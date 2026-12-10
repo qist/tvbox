@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图.二级.desc = ';;;.myui-content__detail p:eq(4)&&Text;.myui-content__detail p:eq(2)&&Text';
 muban.首图.二级.content = '.text-collapse p&&Text';
 var rule = {
@@ -50,3 +51,4 @@ var rule = {
 		}
 	`,
 }
+export default makeRule(rule);

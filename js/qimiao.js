@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'奇妙搜[夸]',
 	host:'https://www.magicalsearch.top',
@@ -61,3 +62,4 @@ for(const it in json){
 setResult(d);
 `,
 }
+export default makeRule(rule);

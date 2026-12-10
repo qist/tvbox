@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '多瑙影视',
     host: 'https://www.duonaovod.com',
@@ -56,4 +57,4 @@ var rule = {
     },
     搜索: 'li.searchlist_item;*;*;*;*',
 }
-
+export default makeRule(rule);

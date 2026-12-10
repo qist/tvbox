@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 地址发布页 https://ikyy.app/
 // 搜索验证
 muban.海螺3.二级.title = '.hl-dc-title&&Text;.hl-data-xs&&Text';
@@ -25,3 +26,4 @@ var rule = {
     detailUrl: '/v_detail/fyid.html', //非必填,二级详情拼接链接
     搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

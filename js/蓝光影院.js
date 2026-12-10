@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索滑动验证 > rss
 muban.mxpro.二级.desc = ';;;.module-info-item-content:eq(1)&&Text;.module-info-item-content:eq(0)&&Text'
 var rule = {
@@ -46,3 +47,4 @@ var rule = {
 		setResult(d)
 	`,
 }
+export default makeRule(rule);
