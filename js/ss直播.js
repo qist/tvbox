@@ -4,6 +4,7 @@ var rule = {
     host:'http://api.hclyz.com:81',
     homeUrl:'/mf/json.txt',
     url:'/mf/fyclass',
+    detailUrl:'/mf/fyid',
     class_name:'all',
     class_url:'json.txt',
     headers:{
