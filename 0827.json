@@ -210,18 +210,6 @@
       }
     },
     {
-      "key": "bili_open",
-      "name": "哔哩貓",
-      "type": 3,
-      "api": "./cat/js/bili_open.js",
-      "searchable": 1,
-      "changeable": 0,
-      "ext": {
-        "categories": "短剧#沙雕动画#沙雕穿越#沙雕",
-        "cookie": ""
-      }
-    },
-    {
       "key": "酷狗",
       "name": "酷狗",
       "type": 3,
