@@ -2,7 +2,7 @@ import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'91porn',
     host:'https://91porn.com',
-    url:'/v.php?fyclass&page=fypage',
+    url:'/v.php?fyclass&page=fypagefyfilter',
     headers:{
         'User-Agent':'PC_UA'
     },
@@ -13,8 +13,18 @@ var rule = {
     play_parse:true,
     searchable:1,
     quickSearch:1,
-    filterable:0,
-    一级:'article.vitem;.t011070 bdi&&Text;.thumb-overlay img&&src;.duration&&Text;a&&href',
+    filterable:1,
+    filter_url:'&sort={{fl.sort or ""}}',
+    filter:[
+        {key:'sort', name:'排序', value:[
+            {n:'默认', v:''},
+            {n:'评论最多', v:'comment'},
+            {n:'时长最长', v:'duration'},
+            {n:'收藏最多', v:'favorite'},
+            {n:'播放最多', v:'viewnum'}
+        ]}
+    ],
+    一级:'article.vitem;bdi&&Text;.thumb-overlay img&&src;.duration&&Text;a&&href',
     搜索:'div.well.well-sm;.video-title&&Text;.thumb-overlay img&&src;.duration&&Text;a&&href',
     searchUrl:'/search_result.php?search_id=**&search_type=search_videos&page=fypage&viewtype=basic',
     二级:`js:
@@ -44,4 +54,9 @@ var rule = {
         };
     `
 }
+var _f = rule.filter;
+rule.filter = {};
+String(rule.class_url || '').split('&').forEach(function (id) {
+    if (id) rule.filter[id] = _f;
+});
 export default makeRule(rule);
