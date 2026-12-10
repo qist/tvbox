@@ -5509,23 +5509,17 @@ def _search_result_api(key: str, page: int = 1):
     return data if isinstance(data, dict) else None
 
 
-def _search_suggest(key: str) -> dict:
-    """搜索联想接口（未被 bdms 拦截），video_data 里带 series_id/封面/集数。
-
-    2026-12 实测：/api/search/suggestion/ 匿名可用，且短剧命中的 video_data
-    就是完整的 series 元数据；common_query 的 1_/10_ 哈希不是 series_id，
-    详情页打不开，这里直接过滤。
-    """
-    empty = {"searchList": [], "totalCount": 0, "totalPages": 1, "hasMore": False}
+def _suggest_rows(key: str):
+    """单次联想请求，返回 [(原始条目, series_id)]；过滤没有剧集数据的占位条目。"""
     try:
         r = _hg_session().get(SITE + "/api/search/suggestion/", params={"query": str(key or "")},
                               timeout=8, headers={"Accept": "application/json, text/plain, */*"})
         if r.status_code != 200:
-            return empty
+            return []
         data = r.json()
     except Exception:
-        return empty
-    rows = []
+        return []
+    out = []
     seen = set()
     for x in data.get("suggestionList") or []:
         if not isinstance(x, dict):
@@ -5534,16 +5528,48 @@ def _search_suggest(key: str) -> dict:
         sid = str(vd.get("series_id") or x.get("keyword") or "")
         if not sid.isdigit() or sid in seen:
             continue
+        # 未上架/占位条目：short_play_name 但 video_data 是空的，详情页打不开，
+        # 典型就是「太玄胎珠传第四十季」这种还没开播的季，直接过滤。
+        if not (vd.get("series_id") or vd.get("vid_list") or vd.get("episode_cnt")):
+            if str(x.get("word_type") or "") != "title":
+                continue
         seen.add(sid)
         row = dict(x)
         row["keyword"] = sid
-        rows.append(row)
+        out.append(row)
+    return out
+
+
+def _search_suggest(key: str, expand: bool = False) -> dict:
+    """搜索联想接口（未被 bdms 拦截），video_data 里带 series_id/封面/集数。
+
+    expand=True 时追加「第/之/短剧」三个变体，缓解联想接口单次只回 10 条的问题；
+    多季剧靠「第」变体能多拿到几季，通用词靠「之/短剧」能多拿到不同结果。
+    """
+    empty = {"searchList": [], "totalCount": 0, "totalPages": 1, "hasMore": False}
+    text = str(key or "").strip()
+    queries = [text]
+    if expand and len(text) >= 2:
+        queries += [text + u"第", text + u"之", text + u"短剧"]
+    rows = []
+    seen = set()
+    for q in queries:
+        for row in _suggest_rows(q):
+            sid = str(row.get("keyword") or "")
+            if not sid or sid in seen:
+                continue
+            seen.add(sid)
+            rows.append(row)
+            if len(rows) >= 30:
+                break
+        if len(rows) >= 30:
+            break
     if not rows:
         return empty
     return {"searchList": rows, "totalCount": len(rows), "totalPages": 1, "hasMore": False}
 
 
-def _search_api(key: str, page: int = 1) -> dict:
+def _search_api(key: str, page: int = 1, expand: bool = False) -> dict:
     """搜索：官网 result 接口优先，被 bdms 风控后自动切联想接口。
 
     搜索页已改成客户端渲染，result 接口现在要 bdms 签名；联想接口仍然匿名。
@@ -5579,12 +5605,12 @@ def _search_api(key: str, page: int = 1) -> dict:
                     total_count = 0
                 return {"searchList": data.get("searchList") or [], "totalCount": total_count,
                         "totalPages": 1, "hasMore": bool(data.get("hasMore"))}
-    return _search_suggest(key)
+    return _search_suggest(key, expand=expand)
 
 
-def _search_loader(key: str, page: int = 1) -> dict:
+def _search_loader(key: str, page: int = 1, expand: bool = False) -> dict:
     """搜索：优先官网 XHR 接口，失败退回旧 SSR 页（已多半无数据，仅兜底）。"""
-    api = _search_api(key, page)
+    api = _search_api(key, page, expand=expand)
     if api.get("searchList"):
         return api
     last = {}
@@ -6554,7 +6580,7 @@ class Spider(_BaseSpider):
         if key in ("漫剧", "动漫短剧"):
             return _search_by_keywords(_MANJU_KEYWORDS, page)
 
-        p = _search_loader(key, page)
+        p = _search_loader(key, page, expand=(page == 1))
         rows = p.get("searchList") or []
         if not rows:
             # 官方搜索风控不可用时，扫官方分类页按标题命中兜底
