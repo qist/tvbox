@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 发布页 https://www.bcyingshi.ink/fb
 muban.mxpro.二级.desc = '.module-info-item:eq(3)&&Text;;;.module-info-item--span:eq(2)&&Text;.module-info-item--span:eq(1)&&Text';
 muban.mxpro.二级.tabs = '#y-playList .module-tab-item';
@@ -49,3 +50,4 @@ var rule = {
 		}
 	`,
 }
+export default makeRule(rule);

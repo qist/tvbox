@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '中国人线上看',
 	host: 'https://chinaqtv.co',
@@ -24,3 +25,4 @@ var rule = {
 		"lists": "div.episode.sizing&&ul:eq(#id) li"
 	},
 }
+export default makeRule(rule);

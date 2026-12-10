@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 发布页 https://acgfans.org/pub.html
 var rule={
 	title:'怡萱动漫',
@@ -67,3 +68,4 @@ var rule={
 	// 搜索:'*;*;*;p:eq(3)&&Text;*',
 	搜索:'.dhnew li;a&&title;img&&src;p:eq(3)&&Text;a&&href',
 }
+export default makeRule(rule);

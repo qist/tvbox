@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索验证 -> drpy_ocr自动过搜索验证失败
 var rule={
     title:'骚火电影',
@@ -79,3 +80,4 @@ var rule={
     },
     搜索:'*',
 }
+export default makeRule(rule);

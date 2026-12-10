@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'玩偶姐姐',
     host:'https://hongkongdollvideo.com',
@@ -16,3 +17,4 @@ var rule = {
     一级:'.video-item;img&&alt;img&&data-src||img&&src;.duration&&Text;a&&href',
     二级:'*',
 }
+export default makeRule(rule);

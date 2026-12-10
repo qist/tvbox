@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.短视2.二级.img = '.lazy&&data-src';
 muban.短视2.二级.tab_text = 'body--i--span&&Text';
 var rule={
@@ -23,3 +24,4 @@ var rule={
     `,
     推荐:'.public-list-box;a&&title;.lazy&&data-src;.public-list-prb&&Text;a&&href',
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.短视2.二级.img = '.detail-pic&&img&&data-src';
 var rule = {
     title: '爱弹幕',
@@ -57,3 +58,4 @@ var rule = {
     一级: '.border-box .public-list-box;a&&title;.lazy&&data-src;.public-list-prb&&Text;a&&href',
     搜索: '.row-right&&.search-box;.thumb-txt&&Text;.lazy&&data-src;.public-list-prb&&Text;a&&href',
 }
+export default makeRule(rule);

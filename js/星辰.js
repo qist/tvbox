@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图2.二级.desc = '.data:eq(0)&&Text;;;.data--span:eq(2)&&Text;.data--span:eq(1)&&Text';
 muban.首图2.二级.tabs = '.stui-pannel__head h3';
 var rule = {
@@ -22,3 +23,4 @@ var rule = {
     searchUrl:'/search.php#searchword=**;post',
     class_parse:'.stui-header__menu li:gt(0):lt(7);a&&Text;a&&href;.*/(.*?)/.*html',
 }
+export default makeRule(rule);

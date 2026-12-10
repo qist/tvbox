@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 地址发布页 https://subaibai.vip/
 // 搜索数字验证
 var rule = {
@@ -70,3 +71,4 @@ var rule = {
     },
     搜索:'.search_list&&li;*;*;*;*',
 }
+export default makeRule(rule);

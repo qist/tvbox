@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图2.二级.title = '.v-thumb&&title;.data--span:eq(2)&&Text';
 muban.首图2.二级.desc = ';;;.data--span:eq(0)&&Text;.data--span:eq(1)&&Text';
 muban.首图2.二级.tabs = '.stui-pannel__head h3';
@@ -43,3 +44,4 @@ var rule = Object.assign(muban.首图2, {
         }
     `,
 });
+export default makeRule(rule);

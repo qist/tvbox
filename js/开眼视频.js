@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'开眼视频',
     host:'http://baobab.kaiyanapp.com:80',
@@ -21,3 +22,4 @@ var rule = {
     二级:'*',
     搜索:'',
 }
+export default makeRule(rule);

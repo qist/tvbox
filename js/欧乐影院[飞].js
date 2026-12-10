@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索功能关闭中
 
 var rule = {
@@ -99,3 +100,4 @@ var rule = {
 	},
 	搜索: '*',
 }
+export default makeRule(rule);

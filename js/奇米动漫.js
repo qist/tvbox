@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '奇米动漫',
 	host: 'http://www.qimiqimi.net',
@@ -50,3 +51,4 @@ var rule = {
 	detailUrl: '/detail/fyid.html', //非必填,二级详情拼接链接
 	搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

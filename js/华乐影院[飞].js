@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.海螺3.二级.title = 'h2&&Text;.hl-col-xs-12.hl-col-sm-4--em:eq(2)&&Text';
 muban.海螺3.二级.desc = '.hl-col-xs-12:eq(2)&&Text;;;.hl-col-xs-12--em:eq(3)&&Text;.hl-col-xs-12--em:eq(4)&&Text';
 var rule = {
@@ -44,3 +45,4 @@ var rule = {
     detailUrl: '/voddetail/fyid.html', //非必填,二级详情拼接链接
     搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

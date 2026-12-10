@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.海螺3.二级.title = 'h1&&Text;.hl-full-box .hl-col-xs-12:eq(6)&&Text';
 muban.海螺3.二级.desc = '.hl-score-nums&&Text;;;.hl-full-box .hl-col-xs-12:eq(2)&&Text;.hl-full-box .hl-col-xs-12:eq(3)&&Text';
 var rule = {
@@ -13,3 +14,4 @@ var rule = {
     class_parse: 'body&&.hl-nav li:gt(0):lt(7);a&&Text;a&&href;.*/(.*?).html',
     cate_exclude: '伦理',
 }
+export default makeRule(rule);

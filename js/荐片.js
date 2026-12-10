@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 /**
  * 影视TV 超連結跳轉支持
  * https://t.me/fongmi_offical/
@@ -148,3 +149,4 @@ var rule = {
         setResult(d);
     `,
 }
+export default makeRule(rule);

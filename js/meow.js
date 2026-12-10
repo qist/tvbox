@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'meow.tg[搜]',
 	host:'https://meow.tg',
@@ -89,3 +90,4 @@ for(const it in json.finalList){
 setResult(d);
 `,
 }
+export default makeRule(rule);

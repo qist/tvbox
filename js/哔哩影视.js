@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 /**
  * 影视TV 弹幕支持 
     * https://t.me/fongmi_offical/
@@ -113,3 +114,4 @@ var rule = {
         }
     `,
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'武享吧',
 	host:'https://www.hula8.net',
@@ -34,3 +35,4 @@ var rule = {
 	},
 	搜索: '*;*;*;.entry-meta&&Text;*',
 }
+export default makeRule(rule);

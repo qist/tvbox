@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: 'COKEMV[V2]', // csp_AppYsV2
 	host: 'https://cokemv.co/xgapp.php/v2/',
@@ -302,3 +303,4 @@ var rule = {
 		setResult(d);
 	`,
 }
+export default makeRule(rule);

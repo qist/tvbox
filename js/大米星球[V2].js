@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '大米星球[V2]', // csp_AppYsV2
 	host: 'https://www.dmxq.vip',
@@ -302,3 +303,4 @@ var rule = {
 		setResult(d);
 	`,
 }
+export default makeRule(rule);

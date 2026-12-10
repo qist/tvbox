@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 /**
  * 搜索 > 图片加法验证
  * 网址导航 https://auete.site
@@ -48,3 +49,4 @@ var rule = {
 	},
 	搜索: '.card-body .media;.text-danger&&Text;;.data&&Text;a&&href',
 }
+export default makeRule(rule);

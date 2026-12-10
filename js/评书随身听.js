@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'评书随身听',
     host:'https://www.psmp3.com',
@@ -46,3 +47,4 @@ var rule = {
     },
     搜索: '*',
 }
+export default makeRule(rule);

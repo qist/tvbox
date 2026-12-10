@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 永久网址 https://mfkys.com/
 
 var rule = {
@@ -54,3 +55,4 @@ var rule = {
 	},
 	搜索: '.ec-search li;*;*;*;*',
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 一级筛选安全验证
 var rule = {
     title: '思古影视',
@@ -73,3 +74,4 @@ var rule = {
     detailUrl: '/index.php/vod/detail/id/fyid.html', //非必填,二级详情拼接链接
     搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'Missav',
     host:'https://missav.ai',
@@ -20,3 +21,4 @@ var rule = {
     filterable:0,//是否启用分类筛选,
 }
 
+export default makeRule(rule);

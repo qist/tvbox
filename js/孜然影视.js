@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '孜然影视',
     host: 'https://zrys1.top',
@@ -62,3 +63,4 @@ var rule = {
     },
     搜索: '*',
 }
+export default makeRule(rule);

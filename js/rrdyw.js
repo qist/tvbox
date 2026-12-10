@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: 'RRDY網',
     host: 'https://www.rrdynb.com',
@@ -128,3 +129,4 @@ var rule = {
     },
     搜索: 'li:has(img);h2&&Text;img&&data-original;.tags&&Text;a&&href',
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 发布页 https://www.bdys.me/
 var rule = {
     title: '哔嘀影视',
@@ -31,3 +32,4 @@ var rule = {
 	},
     搜索:'.row-cards .row-0;.d-inline-block&&title;img&&src;.d-inline-block&&Text;a&&href',
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	    title:'jsapi',
 	    host:'https://www.baidu.com',
@@ -97,3 +98,4 @@ var rule = {
 	input = [200,'application/vnd.apple.mpegurl',m3u8]
 	`,
 }
+export default makeRule(rule);

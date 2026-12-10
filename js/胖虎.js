@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 永久发布页 https://cdnkan.top
 muban.mxpro.二级.desc = ';;;.module-info-item:eq(2) .module-info-item-content&&Text;.module-info-item:eq(1) .module-info-item-content&&Text';
 muban.mxpro.二级.tabs = '#y-playList .module-tab-item';
@@ -52,3 +53,4 @@ var rule = {
 	// 辅助嗅探规则
 	isVideo: "http((?!http).){26,}\\.(m3u8|mp4|flv|avi|mkv|wmv|mpg|mpeg|mov|ts|3gp|rm|rmvb|asf|m4a|mp3|wma)",
 }
+export default makeRule(rule);

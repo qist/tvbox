@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'啦啦DJ',
 	host:'http://www.laladj.com',
@@ -20,3 +21,4 @@ var rule = {
 	二级: "*",
 	搜索: "*",
 }
+export default makeRule(rule);

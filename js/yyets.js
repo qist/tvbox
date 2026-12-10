@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'人人影视[搜]',
 	host:'https://yyets.click',
@@ -100,3 +101,4 @@ for(const it in json.comment){
 setResult(d);
 `,
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '异世界动漫',
     host: 'https://www.lldm.net',
@@ -72,3 +73,4 @@ var rule = {
     },
     搜索: 'li.searchlist_item;*;*;*;*',
 }
+export default makeRule(rule);

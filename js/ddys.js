@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var lists = `js:
 log(TABS);
 let d = [];
@@ -134,3 +135,4 @@ var rule={
     },
     搜索:'#main&&article;.post-title&&Text;;.published&&Text;a&&href'
 }
+export default makeRule(rule);

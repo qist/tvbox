@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '爱迪[V2]', // csp_AppYsV2
 	// host: 'https://api123.adys.app/xgapp.php/v3/',
@@ -305,3 +306,4 @@ var rule = {
 		setResult(d);
 	`,
 }
+export default makeRule(rule);

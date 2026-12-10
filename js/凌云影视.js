@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索安全验证 > rss
 muban.短视.二级.title = '.img&&img&&alt;.main-ui-meta&&div:eq(6)--span&&Text';
 muban.短视.二级.desc = 'a.douban&&Text;;;.main-ui-meta&&div:eq(5)&&Text;.main-ui-meta&&div:eq(3)&&Text';
@@ -65,3 +66,4 @@ var rule = {
 		setResult(d)
 	`,
 }
+export default makeRule(rule);

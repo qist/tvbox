@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '看了么',
     host: 'https://www.ksksl.com',
@@ -55,3 +56,4 @@ var rule = {
     },
     搜索: '*',
 }
+export default makeRule(rule);

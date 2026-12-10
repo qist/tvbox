@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'爱车MV',
     host:'https://www.ichemv.com',
@@ -21,3 +22,4 @@ var rule = {
     二级:'*',
     搜索:'.sp_list&&li;a&&title;img&&data-src;.singer&&Text;a&&href;.hits&&Text',
 }
+export default makeRule(rule);

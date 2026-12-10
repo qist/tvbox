@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 导航站 https://www.chenluo.wang
 var rule = {
     title: '尘落影视',
@@ -52,3 +53,4 @@ var rule = {
     },
     搜索: '*',
 }
+export default makeRule(rule);

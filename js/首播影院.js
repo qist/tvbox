@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图2.二级.title = 'h1&&Text;.stui-content__detail .data:eq(0)&&Text';
 muban.首图2.二级.desc = '.stui-content__detail .data:eq(1)&&Text;.stui-content__detail .data:eq(4)&&Text;.stui-content__detail .data:eq(2)&&Text;.stui-content__detail .data:eq(6)&&Text;.stui-content__detail .data:eq(5)&&Text';
 muban.首图2.二级.content = '.detail-content&&Text';
@@ -50,3 +51,4 @@ var rule = {
 	detailUrl: '/voddetail/fyid.html', //非必填,二级详情拼接链接
 	搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

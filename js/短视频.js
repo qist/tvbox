@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜寻验证
 var rule = {
     title:'短视频',
@@ -22,3 +23,4 @@ var rule = {
     一级:'.item-box&&ul&&li;a&&title;img&&data-original;;a&&href',
     二级:'*',
 }
+export default makeRule(rule);

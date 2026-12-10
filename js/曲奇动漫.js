@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '曲奇动漫',
     // host:'https://www.quqidm.net',
@@ -36,3 +37,4 @@ var rule = {
     },
     搜索: '*',
 }
+export default makeRule(rule);

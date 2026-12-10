@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.首图.二级.title = 'h1&&Text;.data:eq(0)--span&&Text';
 muban.首图.二级.desc = '#rating&&Text;;;.data:eq(1)&&Text;.data:eq(2)&&Text';
 muban.首图.二级.content = '.data.hidden-xs--a:eq(0)&&Text';
@@ -43,3 +44,4 @@ var rule = {
 		}
 	`,
 }
+export default makeRule(rule);

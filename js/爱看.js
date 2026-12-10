@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.mxpro.二级.desc = '.module-info-item:eq(4)&&Text;;;.module-info-item-content:eq(1)&&Text;.module-info-item-content:eq(0)&&Text';
 muban.mxpro.二级.tabs = '#y-playList&&.tab-item';
 muban.mxpro.二级.tab_text = 'body--small&&Text'
@@ -52,3 +53,4 @@ var rule = {
         }
     `,
 }
+export default makeRule(rule);

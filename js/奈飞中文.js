@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索安全验证
 muban.mxone5.二级.title = 'h1&&Text;.video-info-aux&&Text';
 muban.mxone5.二级.img = '.lazyload&&src';
@@ -52,3 +53,4 @@ var rule = {
     detailUrl: '/voddetail/fyid.html', //非必填,二级详情拼接链接
     搜索: 'json:list;name;pic;;id',
 }
+export default makeRule(rule);

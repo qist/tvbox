@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '私人影院(被窝电影)',
     // host:'https://www.bei5dy.com',
@@ -155,3 +156,4 @@ var rule = {
         setResult(d)
     `,
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: 'dydhhy',
     host: 'http://www.dydhhy.com',
@@ -140,3 +141,4 @@ listq.forEach(function(it){
 
 }, 搜索: 'div.clear:gt(0):has(img);img&&alt;img&&data-src;;a&&href',
 }
+export default makeRule(rule);

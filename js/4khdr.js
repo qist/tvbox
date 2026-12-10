@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'4KHDR[磁]',
 	host:'https://www.4khdr.cn',
@@ -184,3 +185,4 @@ dlist.forEach(function(it){
 setResult(d);
 	`,
 }
+export default makeRule(rule);

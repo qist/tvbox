@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 muban.海螺3.二级.title = '.hl-dc-title&&Text;.hl-data-xs&&Text';
 muban.海螺3.二级.desc = 'li.hl-col-xs-12:eq(1)&&Text;;;li.hl-col-xs-12--em:eq(2)&&Text;li.hl-col-xs-12--em:eq(3)&&Text';
 var rule = {
@@ -48,3 +49,4 @@ var rule = {
         }
     `,
 }
+export default makeRule(rule);

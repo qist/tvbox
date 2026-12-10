@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'朱古力',
     host:'https://pigav.com',
@@ -15,3 +16,4 @@ var rule = {
     二级:'*',
 }
 
+export default makeRule(rule);

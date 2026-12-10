@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'美剧迷[磁]',
 	//host:'https://www.meijumi.net',
@@ -305,3 +306,4 @@ playGroups.forEach(function(it){
 	},
 	搜索:'ul.search-page article;h2&&Text;a img&&src;div.entry-content span:eq(1)&&Text;a&&href;div.entry-content div.archive-content&&Text',
 }
+export default makeRule(rule);

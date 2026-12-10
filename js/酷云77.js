@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 注意事项:此源仅支持tvbox的js1以及c#版drpy的js0，暂不支持drpy官方py版的js0
 
 // 注入全局方法,方便
@@ -138,3 +139,4 @@ try {
     搜索:'',
     搜索:'json:data;videoName;videoCover;msg;id',
 }
+export default makeRule(rule);

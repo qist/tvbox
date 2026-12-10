@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '蛋蛋赞',
     host: 'https://www.ddzvod.com',
@@ -57,3 +58,4 @@ var rule = {
     },
     搜索: '.lists-content&&li;*;*;*;*',
 }
+export default makeRule(rule);

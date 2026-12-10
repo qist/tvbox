@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title: '追剧迷',
 	模板: 'vfed',
@@ -35,3 +36,4 @@ var rule = {
 	},
 	搜索: '.fed-list-deta;h1&&Text;.fed-lazy&&data-original;.fed-list-remarks&&Text;a&&href;.fed-col-xs12.fed-part-eone:eq(2)&&Text',
 }
+export default makeRule(rule);

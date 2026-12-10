@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 地址发布页 https://www.dandanju.vip
 // 搜索安全验证 > 通过drpy_ocr验证码接口过验证OK
 var rule = {
@@ -64,3 +65,4 @@ var rule = {
     },
     搜索: '.ewave-vodlist__media&&li;a&&title;a&&data-original;.hidden-xs--span&&Text;a&&href',
 }
+export default makeRule(rule);

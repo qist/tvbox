@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'有声绘本网',
 	host:'https://www.youshenghuiben.com',
@@ -18,3 +19,4 @@ var rule = {
 	二级:'*',
 	搜索: 'article.excerpt-tw;*;*;time&&Text;*',
 }
+export default makeRule(rule);

@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 /**
  * 20240201 测试OK
  */
@@ -23,3 +24,4 @@ var rule = {
     二级:'*',
     搜索:'*',
 }
+export default makeRule(rule);

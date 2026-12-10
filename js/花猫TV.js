@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title: '花猫TV',
     模板: '首图2',
@@ -30,3 +31,4 @@ var rule = {
     },
     搜索: muban.首图2.搜索1,
 }
+export default makeRule(rule);
