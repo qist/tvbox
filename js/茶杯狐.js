@@ -31,7 +31,8 @@ function parseList(html) {
         if (!id || seen[id]) continue;
         const name = strip((it.match(/movie-title">([^<]*)</) || [])[1] || "");
         if (!name) continue;
-        const pic = (it.match(/<img[^>]+src="([^"]+)"/) || [])[1] || (it.match(/data-original="([^"]+)"/) || [])[1] || "";
+        const rawPic = (it.match(/<img[^>]+src="([^"]+)"/) || [])[1] || (it.match(/data-original="([^"]+)"/) || [])[1] || "";
+        const pic = rawPic ? (rawPic.startsWith("//") ? "https:" + rawPic : rawPic.startsWith("/") ? HOST + rawPic : rawPic) : "";
         const remark = strip((it.match(/movie-rating">([^<]*)</) || [])[1] || "");
         seen[id] = true;
         list.push({vod_id: id, vod_name: name, vod_pic: pic, vod_remarks: remark});
