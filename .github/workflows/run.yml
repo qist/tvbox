@@ -109,6 +109,17 @@ jobs:
           name: fty-output
         continue-on-error: true
 
+      - name: Sync fan.txt md5
+        run: |
+          if [ -f jar/fan.txt ]; then
+            md5=$(md5sum jar/fan.txt | awk '{print $1}')
+            for f in 0821.json 0826.json; do
+              if [ -f "$f" ]; then
+                sed -i -E "s#(\./jar/fan\.txt;md5;)[0-9a-fA-F]+#\1$md5#g" "$f"
+                echo "$f -> $md5"
+              fi
+            done
+          fi
       - name: Git push assets to "release" branch
         run: |
           git config --local user.name "github-actions[bot]"
