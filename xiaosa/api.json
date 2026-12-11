@@ -1,5 +1,5 @@
 {
-  "spider": "./spider.jar;md5;1972f82698e0c02cbbdeeb7081c4a2f4",
+  "spider": "./spider.jar;md5;ace1ab7192d06f9b897e6da908d2aa63",
   "wallpaper": "http://127.0.0.1:9978/proxy?do=wallpaper",
   "logo": "https://pic7.fukit.cn/autoupload/gE6Y0Af2tjXBCNig6CtNDI12_FRYNb81z6UPhMWD8iI/20251224/dJkT/1080X1080/logo.jpg/webp",
   "danmaku": "http://127.0.0.1:9978/proxy?do=danmaku&name={name}&episode={episode}",
@@ -42,7 +42,7 @@
     {"key": "搬运","name": "搬运 • 4K","type": 3,"api": "csp_BanYunDao","searchable": 1,"quickSearch": 1,"timeout": 60},
     {"key": "指南","name": "指南 • 4K","type": 3,"api": "csp_4KZhinan","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://4kzn.com"]},"timeout": 60},
     {"key": "茉莉","name": "茉莉 • 4K","type": 3,"api": "csp_HDmoli","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://www.hdmoli.me","https://www.hdmoli.org"]},"timeout": 60},
-    {"key": "泡沫","name": "泡沫 • 4K","type": 3,"api": "csp_Pomo","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://pomo.mom"]},"timeout": 60},
+    {"key": "泡沫","name": "泡沫 • 4K","type": 3,"api": "csp_Pomo","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://pomo.mom","https://pomo4k.mom","https://www.omo1.cc","https://www.omo2.cc","https://www.omo3.cc"]},"timeout": 60},
     {"key": "爱盼","name": "爱盼 • 4K","type": 3,"api": "csp_AiPan","searchable": 1,"quickSearch": 1,"timeout": 60},
     {"key": "移动","name": "移动 • 4K","type": 3,"api": "csp_Yidong4K","searchable": 1,"quickSearch": 1,"timeout": 60},
     {"key": "即刻","name": "即刻 • 4K","type": 3,"api": "csp_Jike","searchable": 1,"quickSearch": 0,"filterable": 0,"style": {"type": "list"},"timeout": 60},
