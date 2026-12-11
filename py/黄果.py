@@ -68,8 +68,6 @@ class Spider(BaseSpider):
         self.base_cates = [
             {"id": "ai-duanju",   "name": "🎬 AI成人短剧"},
             {"id": "ai-manju",    "name": "🎬 AI成人漫剧"},
-            {"id": "ai-huanlian", "name": "🎬 AI换脸"},
-            {"id": "ai-mogai",    "name": "🎬 AI魔改"},
         ]
         self._recommend_cache = None
         self._topics_cache = None
@@ -530,14 +528,17 @@ class Spider(BaseSpider):
     # ── SSR 卡片解析（榜单/专题/标签/搜索页共用）──────────
     @staticmethod
     def _grid_slice(doc, marker='hg-card-grid'):
-        """只取主列表容器，避开侧栏「猜你喜欢」重复卡片"""
+        """只取主列表容器，避开 <style> 里的 CSS 和侧栏「猜你喜欢」重复卡片"""
         if not doc:
             return ""
-        i = doc.find(marker)
+        tag = '<div class="%s"' % marker
+        i = doc.find(tag)
         if i < 0:
-            return doc
+            i = doc.find(marker)
+            if i < 0:
+                return doc
         seg = doc[i:]
-        j = seg.find(marker, 10)
+        j = seg.find(tag, len(tag))
         if j > 0:
             seg = seg[:j]
         k = seg.find('<footer')
@@ -675,49 +676,32 @@ class Spider(BaseSpider):
     def _category_chigua(self, cate, page):
         per = 12
         result = {"list": [], "page": page, "pagecount": 1, "limit": per, "total": 0}
-        if cate == "remen":
-            base = "/chigua/remen/"
-        elif cate == "yuanchuang":
-            base = "/chigua/yuanchuang/"
-        else:
-            base = "/chigua/"
-        if page <= 1:
-            path = base
-        elif base == "/chigua/":
-            # 全部：/chigua/page/N/
-            path = base + "page/%s/" % str(page)
-        else:
-            # 子分类：/chigua/remen/N/（不是 page/N/）
-            path = base + "%s/" % str(page)
-        doc = self._get_text(path)
-        if not doc:
-            return result
-        seen = set()
-        for chunk in doc.split('<a class="hg-post-card"')[1:]:
-            hm = re.search(r'href="/archives/(\d+)/"', chunk)
-            if not hm:
+        # 站点 /chigua/ 页面已 404，改用官方 JSON 接口；cate 仅保留兼容
+        data = self._get_json("/api/posts", params={"page": page, "size": per})
+        d = (data or {}).get("data") or {}
+        items = d.get("items") or []
+        for it in items:
+            pid = str(it.get("id") or "")
+            if not pid:
                 continue
-            pid = hm.group(1)
-            if pid in seen:
-                continue
-            seen.add(pid)
-            tm = re.search(r'<h3>(.*?)</h3>', chunk, re.DOTALL)
-            title = _html.unescape(re.sub(r'<[^>]+>', '', tm.group(1))).strip() if tm else "吃瓜%s" % pid
-            im = re.search(r'<img[^>]*data-src="([^"]+)"', chunk) or \
-                 re.search(r'<img[^>]*src="(https?://[^"]+)"', chunk)
-            pic = self._wrap_pic(_html.unescape(im.group(1))) if im else ""
-            dm = re.search(r'hg-post-card__date">([^<]+)<', chunk)
-            date = dm.group(1).strip() if dm else ""
+            title = str(it.get("title") or "").strip() or ("吃瓜%s" % pid)
             result["list"].append({
                 "vod_id": "archives_%s" % pid,
                 "vod_name": title,
-                "vod_pic": pic,
-                "vod_remarks": date,
+                "vod_pic": self._wrap_pic(it.get("cover") or ""),
+                "vod_remarks": str(it.get("created_at") or it.get("publish_time") or ""),
             })
-        pm = re.search(r'data-pages="(\d+)"', doc)
-        pages = int(pm.group(1)) if pm else 0
-        result["pagecount"] = pages if pages else (page + 1 if len(result["list"]) >= per else page)
-        result["total"] = len(result["list"])
+        pg = d.get("pagination") or {}
+        try:
+            total = int(pg.get("total") or 0)
+        except Exception:
+            total = 0
+        try:
+            pages = int(pg.get("pages") or 0)
+        except Exception:
+            pages = 0
+        result["total"] = total or len(result["list"])
+        result["pagecount"] = max(1, pages or (page + 1 if len(result["list"]) >= per else page))
         return result
 
     # ══════════════════════════════════════════════════════
