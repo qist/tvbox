@@ -55,6 +55,7 @@
 {"key":"py_黄桃短剧","name":"黄桃短剧","type":3,"api":"./py/黄桃短剧.py","searchable":1,"quickSearch":1,"changeable":1,"timeout":60},
 {"key":"py_小钢炮","name":"小钢炮","type":3,"api":"./py/小钢炮.py","searchable":1,"quickSearch":1,"changeable":1,"timeout":60},
 {"key":"py_野果短剧","name":"野果短剧","type":3,"api":"./py/野果短剧.py","searchable":1,"quickSearch":1,"changeable":1,"timeout":60},
+{"key":"py_黄果","name":"黄果 • 短剧","type":3,"api":"./py/黄果.py","searchable":1,"quickSearch":1,"changeable":1,"timeout":60},
 {"key":"155zy.com","name":"♥155(直连)","type":1,"api":"https://155api.com/api.php/provide/vod/?ac=list","searchable":1,"filterable":1},
 {"key":"jkunzy.com","name":"💕jkun(直连)","type":1,"api":"https://jkunzyapi.com/api.php/provide/vod/?ac=list","searchable":1,"filterable":1},
 {"key":"aosikazy.com","name":"奥斯卡","type":1,"api":"https://aosikazy.com/api.php/provide/vod/","searchable":1,"filterable":1},
