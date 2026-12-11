@@ -15,6 +15,7 @@
 import sys, re, json, time, ssl, gzip, io
 import html as _html
 import http.client, urllib.parse
+import threading
 from urllib.parse import quote, unquote, urlparse
 
 sys.path.append('..')
@@ -76,6 +77,9 @@ class Spider(BaseSpider):
         self._cache = {}                # GET 文本短缓存（key -> (过期时间, 文本)）
         self._stream_ok_hosts = set()   # 已校验过取流的 CDN 主机（避免每次播放都探）
         self._play_hdrs = {}            # host -> 取流请求头（代理重写 m3u8 时要用）
+        self._img_srv = None
+        self._img_base = ""
+        self._img_lock = threading.Lock()
 
     # ── 生命周期 ──────────────────────────────────────────
     def init(self, *args, **kwargs):
@@ -257,9 +261,69 @@ class Spider(BaseSpider):
             return pic
         return self._pic_proxy(pic)
 
+    def _ensure_img_server(self):
+        """FongMi 5.9.3 不认 proxy://do=py 封面，起一个本机图片服务直接给 http 地址。
+
+        只处理封面（type=img），复用 localProxy 的解密逻辑；起不来时 _pic_proxy
+        自动退回原来的 proxy:// 契约。
+        """
+        if self._img_base:
+            return self._img_base
+        with self._img_lock:
+            if self._img_base:
+                return self._img_base
+            try:
+                from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+                spider = self
+
+                class _ImgHandler(BaseHTTPRequestHandler):
+                    def do_GET(self):
+                        try:
+                            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                            u = (qs.get("url") or [""])[0]
+                            if not u:
+                                self.send_error(400)
+                                return
+                            data = spider.localProxy("type=img&url=" + urllib.parse.quote(u, safe=""))
+                            if isinstance(data, (list, tuple)) and len(data) >= 3:
+                                code, ctype, body = data[0], data[1], data[2]
+                            else:
+                                code, ctype, body = 404, "text/plain", b""
+                            if isinstance(body, str):
+                                body = body.encode("utf-8")
+                            body = body or b""
+                            self.send_response(int(code or 200))
+                            self.send_header("Content-Type", ctype or "application/octet-stream")
+                            self.send_header("Content-Length", str(len(body)))
+                            self.send_header("Cache-Control", "max-age=1800")
+                            self.end_headers()
+                            if self.command != "HEAD":
+                                self.wfile.write(body)
+                        except Exception:
+                            try:
+                                self.send_error(500)
+                            except Exception:
+                                pass
+
+                    def log_message(self, *args):
+                        pass
+
+                srv = ThreadingHTTPServer(("127.0.0.1", 0), _ImgHandler)
+                srv.daemon_threads = True
+                threading.Thread(target=srv.serve_forever, daemon=True).start()
+                self._img_srv = srv
+                self._img_base = "http://127.0.0.1:%d" % srv.server_address[1]
+                return self._img_base
+            except Exception:
+                return ""
+
     def _pic_proxy(self, pic, kind="img"):
-        """代理地址：壳给了回环基址就用回环，否则用 proxy:// 自定义协议"""
+        """代理地址：先起本机图片服务，失败再走壳回环基址 / proxy:// 契约。"""
         q = urllib.parse.quote(pic, safe="")
+        if kind == "img":
+            base = self._ensure_img_server()
+            if base:
+                return base + "/hgimg?url=" + q
         try:
             base = self.getProxyUrl()
         except Exception:
