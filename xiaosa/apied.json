@@ -335,6 +335,12 @@
             "name": "한국채널",
             "type": 0,
             "url": "./韩国.m3u"
+    },
+       {
+
+            "name": "日本频道",
+            "type": 0,
+            "url": "https://0i4neux01.charandom.blog/stream/master.m3u?mode=hls&pass=EPCTE-80E08-XJK46-3KPQT"
     }
 
 
