@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 // 搜索功能需登录使用
 var rule = {
     title: 'JustLive',
@@ -229,3 +230,4 @@ var rule = {
         }
     `,
 }
+export default makeRule(rule);

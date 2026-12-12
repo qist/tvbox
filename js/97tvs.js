@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
 	title:'高清MP4吧',
 	host:'https://www.97tvs.com',
@@ -201,3 +202,4 @@ dlist.forEach(function(it){
 setResult(d);
 `,
 }
+export default makeRule(rule);

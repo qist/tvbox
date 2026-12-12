@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'310直播',
     host:'http://www.310.tv',
@@ -20,3 +21,4 @@ var rule = {
     二级:'*', 
     搜索:'',
 }
+export default makeRule(rule);

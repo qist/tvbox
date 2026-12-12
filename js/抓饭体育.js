@@ -1,3 +1,4 @@
+import {makeRule, $js, muban} from "../lib/rulekit.js";
 var rule = {
     title:'抓饭体育',
     // host:'https://www.zhuafan.xin',
@@ -27,3 +28,4 @@ var rule = {
     二级:'*',
 	搜索:'json:data.channelList;*;*;onlinescore;id',
 }
+export default makeRule(rule);

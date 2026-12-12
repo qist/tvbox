@@ -549,8 +549,7 @@
             "quickSearch": 1,
             "changeable": 1,
             "playerType": "1",
-            "api": "https://gitlab.com/fantaiying/ext/-/raw/main/drpy2.min.js",
-            "ext": "https://gitlab.com/fantaiying/ext/-/raw/main/jp.js"
+            "api": "./js/荐片.js"
         },
         {
             "key": "厂长",
@@ -828,8 +827,7 @@
             "key": "去看吧",
             "name": "🫣看吧┃动漫┃蓝光",
             "type": 3,
-            "api": "https://github.moeyy.xyz/https://raw.githubusercontent.com/PizazzGY/TVBox/main/JS/drpy.min.js",
-            "ext": "https://github.moeyy.xyz/https://raw.githubusercontent.com/PizazzGY/TVBox/main/JS/去看吧.js"
+            "api": "./js/去看吧.js"
         },
         {
             "key": "csp_Ysj",
@@ -869,8 +867,7 @@
             "key": "虎牙直播js",
             "name": "🐯虎牙┃娱乐┃蓝光",
             "type": 3,
-            "api": "https://gh-proxy.net/https://raw.githubusercontent.com/fantaiying7/EXT/refs/heads/main/drpy2.js",
-            "ext": "https://gh-proxy.net/https://raw.githubusercontent.com/fantaiying7/EXT/refs/heads/main/huya2.js",
+            "api": "./js/虎牙直播.js",
             "style": {
                 "type": "rect",
                 "ratio": 1.755
@@ -885,8 +882,7 @@
             "key": "斗鱼js",
             "name": "🐟斗鱼┃娱乐┃蓝光",
             "type": 3,
-            "api": "https://gh-proxy.net/https://raw.githubusercontent.com/fantaiying7/EXT/refs/heads/main/drpy2.min.js",
-            "ext": "https://gh-proxy.net/https://raw.githubusercontent.com/fantaiying7/EXT/refs/heads/main/斗鱼直播.js",
+            "api": "./js/斗鱼直播.js",
             "style": {
                 "type": "rect",
                 "ratio": 1.755
@@ -901,8 +897,7 @@
             "key": "有声小说js",
             "name": "📻️戏曲┃娱乐┃蓝光",
             "type": 3,
-            "api": "https://gh-proxy.net/https://raw.githubusercontent.com/fantaiying7/EXT/refs/heads/main/drpy2.min.js",
-            "ext": "https://gh-proxy.net/https://raw.githubusercontent.com/fantaiying7/EXT/refs/heads/main/有声小说吧.js",
+            "api": "./js/有声小说吧.js",
             "style": {
                 "type": "rect",
                 "ratio": 1
@@ -948,8 +943,7 @@
             "key": "有声小说js",
             "name": "📚有声┃小说┃娱乐",
             "type": 3,
-            "api": "https://gitlab.com/fantaiying/ext/-/raw/main/drpy2.min.js",
-            "ext": "https://gitlab.com/fantaiying/ext/-/raw/main/有声小说吧.js",
+            "api": "./js/有声小说吧.js",
             "style": {
                 "type": "rect",
                 "ratio": 1
@@ -1257,8 +1251,7 @@
             "key": "88js",
             "name": "⚽ 88┃看球┃直播",
             "type": 3,
-            "api": "https://gitlab.com/fantaiying/ext/-/raw/main/drpy2.min.js",
-            "ext": "https://gitlab.com/fantaiying/ext/-/raw/main/88看球.js",
+            "api": "./js/88看球.js",
             "style": {
                 "type": "list"
             },
@@ -1270,8 +1263,7 @@
             "key": "Jrsjs",
             "name": "⚽ Jrs┃球迷┃直播",
             "type": 3,
-            "api": "https://gitlab.com/fantaiying/ext/-/raw/main/drpy2.min.js",
-            "ext": "https://gitlab.com/fantaiying/ext/-/raw/main/jrk.js",
+            "api": "./js/JRKAN直播.js",
             "style": {
                 "type": "list"
             },
