@@ -1,5 +1,5 @@
 {
-  "spider": "./jar/spider.jar;md5;ace1ab7192d06f9b897e6da908d2aa63",
+  "spider": "./jar/spider.jar;md5;8ff7932639139ed592c55aacec6b5bc0",
   "lives": [
     {"name": "live","type": 0,"url": "https://epg.pw/test_channels.m3u","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
     {"name": "ipv6","type": 0,"url": "./tvboxtv.txt","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
@@ -76,7 +76,7 @@
     {"key": "星辰影视","name": "星辰 • 影视","type": 3,"api": "csp_XingChen"},
     {"key": "旺旺影视","name": "旺旺 • 影视","type": 3,"api": "csp_Wwys","ext": "https://vip.wwgz.cn:5200"},
     {"key": "独播影视","name": "独播 • 影视","type": 3,"api": "csp_Duboku"},
-    {"key": "瓜子影视","name": "瓜子 • 影视","type": 3,"api": "csp_Gz360"},
+    {"key": "瓜子影视","name": "瓜子 • 影视","type": 3,"api": "csp_Gz360","ext": {"site": ["https://sdapi.wjwyms.com","https://apinew.uozvr.com","https://api.w32z7vtd.com","https://apinew.qksov.com","https://apinew.qwepe.com","https://gzapi.45366fut.com","https://gzapi.n55zw7th.com","https://gzapi.tt9butrf.com","https://gzapi.unggfd5u.com"]}},
     {"key": "厂长影视","name": "厂长 • 影视","type": 3,"api": "csp_Czsapp","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": "https://www.4kcz.com"},
     {"key": "金牌影视","name": "金牌 • 影视","type": 3,"api": "csp_Jpys","ext": "https://www.sunnafh.com,https://m.sizhengxt.com,https://m.jiabaide.cn"},
     {"key": "爱看机器人","name": "爱看 • 影视","type": 3,"api": "csp_Ikanbot","searchable": 1,"quickSearch": 1,"filterable": 1},
