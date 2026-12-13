@@ -254,7 +254,7 @@ def _split_episode_token(token: str) -> tuple[str, str]:
     return "1080", body
 
 # 官网搜索 SSR 固定约 10 条且几乎不认 page；用多关键词轮换实现“翻页”
-# 注：AI剧/AI漫剧 这套内容类型已按需求移除（与“漫剧”分类逐字重复），故不留 AI 专用关键词。
+# 注：AI剧已是官网独立内容类型（首页板块 tab_type=ai），分类与搜索均纳入。
 
 
 # ---- 本机解密缓存 + 自动清理 ----
@@ -610,21 +610,35 @@ _HG_CONTENT_TYPES = [
         ("cute-kids", "萌宝"), ("suspense", "悬疑"), ("thriller", "惊悚"), ("horror", "恐怖"),
         ("supernatural", "志怪"), ("costume", "古装"), ("fantasy", "玄幻"), ("wonder", "奇幻"),
         ("urban", "都市"), ("youth", "青春"), ("comedy", "喜剧"), ("sci-fi", "科幻"),
-        ("disaster", "灾难"), ("action-adventure", "动作冒险"), ("war", "战争"),
-        ("variety", "综艺"), ("drama", "剧情"),
+        ("disaster", "灾难"), ("war", "战争"), ("variety", "综艺"),
+        ("drama", "剧情"), ("action", "动作"), ("adventure", "冒险"),
     ]),
     ("comic-drama", "漫剧", [
-        ("", "全部"), ("creative", "脑洞"), ("fantasy", "玄幻"), ("drama", "剧情"),
-        ("apocalypse", "末世"), ("wealthy-family", "豪门"), ("wonder", "奇幻"),
-        ("sci-fi", "科幻"), ("adventure", "冒险"),
+        ("", "全部"), ("fantasy", "玄幻"), ("drama", "剧情"), ("wonder", "奇幻"),
+        ("sci-fi", "科幻"), ("adventure", "冒险"), ("action", "动作"), ("variety", "综艺"),
+        ("romance", "爱情"), ("period", "年代"), ("legend", "传奇"), ("growth", "成长"),
+        ("family", "家庭"), ("clan", "家族"), ("cute-kids", "萌宝"), ("suspense", "悬疑"),
+        ("thriller", "惊悚"), ("horror", "恐怖"), ("supernatural", "志怪"), ("costume", "古装"),
+        ("urban", "都市"), ("youth", "青春"), ("comedy", "喜剧"), ("disaster", "灾难"),
+        ("war", "战争"), ("magic-fantasy", "魔幻"),
+        ("creative", "脑洞"), ("apocalypse", "末世"), ("wealthy-family", "豪门"),
     ]),
-    ("comic", "漫画", [("", "全部")]),
+    ("ai-drama", "AI剧", [
+        ("", "全部"), ("fantasy", "玄幻"), ("drama", "剧情"), ("wonder", "奇幻"),
+        ("sci-fi", "科幻"), ("adventure", "冒险"), ("variety", "综艺"), ("action", "动作"),
+        ("romance", "爱情"), ("period", "年代"), ("legend", "传奇"), ("growth", "成长"),
+        ("family", "家庭"), ("clan", "家族"), ("cute-kids", "萌宝"), ("suspense", "悬疑"),
+        ("thriller", "惊悚"), ("horror", "恐怖"), ("supernatural", "志怪"), ("costume", "古装"),
+        ("urban", "都市"), ("youth", "青春"), ("comedy", "喜剧"), ("disaster", "灾难"),
+        ("war", "战争"), ("magic-fantasy", "魔幻"),
+    ]),
 ]
 _HG_ROUTES = {k: v for k, v in ((a, b) for a, b, _ in _HG_CONTENT_TYPES)}
 _HG_ALIAS = {
     "all": "real-drama", "latest": "real-drama", "hot": "real-drama",
     "male": "real-drama", "female": "real-drama", "短剧": "real-drama",
     "manju": "comic-drama", "漫剧": "comic-drama",
+    "ai": "ai-drama", "AI剧": "ai-drama",
 }
 
 def _hg_route_of(tid):
@@ -4810,6 +4824,7 @@ _HG_TAB_MAP = {
     "all": ("real-drama", u"热播短剧"),
     "human": ("real-drama", u"热播真人剧"),
     "comic": ("comic-drama", u"热播漫剧"),
+    "ai": ("ai-drama", u"热播AI剧"),
 }
 _HG_SEASON_CACHE = {}
 _HG_SEARCH_API = SITE + "/api/search/result/"
@@ -6513,7 +6528,7 @@ class Spider(_BaseSpider):
             pass
 
     def homeContent(self, filter):
-        """分类=官方内容类型（真人剧/漫剧/漫画），二级分类取官方分类路由。"""
+        """分类=官方内容类型（真人剧/漫剧/AI剧），二级分类取官方分类路由。"""
         class_list = [{"type_id": k, "type_name": n} for k, n, _ in _HG_CONTENT_TYPES]
         filters = {}
         for k, _n, cats in _HG_CONTENT_TYPES:
