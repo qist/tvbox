@@ -253,7 +253,8 @@ def _split_episode_token(token: str) -> tuple[str, str]:
             return head, tail
     return "1080", body
 
-# 官网搜索 SSR 固定约 10 条且几乎不认 page；用多关键词轮换实现“翻页”
+# 搜索走官方 App 接口（reading/bookapi/search/tab/v），按 next_offset/search_id
+# 游标翻页；请求串行 + 短缓存，避免官网 result 的 bdms 风控和分类页并发限流。
 # 注：AI剧已是官网独立内容类型（首页板块 tab_type=ai），分类与搜索均纳入。
 
 
@@ -598,10 +599,6 @@ def _multi_download(url: str, headers: dict | None = None, timeout: int = 90, wo
     return bytes(buf)
 
 
-_MANJU_KEYWORDS = [
-    "漫剧", "动漫短剧", "二次元", "漫画短剧", "国漫短剧", "日漫", "动态漫", "动画剧",
-]
-
 # ===== 官方内容类型与分类（取自官方 hongguoduanju.com 的分类路由体系，与 App 同源同 ID）=====
 _HG_CONTENT_TYPES = [
     ("real-drama", "真人剧", [
@@ -633,6 +630,176 @@ _HG_CONTENT_TYPES = [
         ("war", "战争"), ("magic-fantasy", "魔幻"),
     ]),
 ]
+
+# 官方 App 筛选面板快照（2026-12-14 拉取）：每个内容类型的行、选项与分类 ID。
+# 选项 ID 直接作为 select_items 的值；中文名不被接口接受，不能改用名称。
+_HG_FILTER_GROUPS = {
+    'real-drama': (
+        ('category_dim_theme', '全部主题', (
+            ('动作', 'cate_9165'), ('冒险', 'cate_9163'), ('魔幻', 'cate_9164'), ('爱情', 'cate_5000'),
+            ('家庭', 'cate_5001'), ('家族', 'cate_5002'), ('萌宝', 'cate_5003'), ('悬疑', 'cate_5004'),
+            ('志怪', 'cate_5006'), ('古装', 'cate_5007'), ('玄幻', 'cate_5008'), ('奇幻', 'cate_5009'),
+            ('成长', 'cate_5010'), ('传奇', 'cate_5011'), ('年代', 'cate_5021'), ('都市', 'cate_5022'),
+            ('青春', 'cate_5023'), ('喜剧', 'cate_5024'), ('科幻', 'cate_5025'), ('灾难', 'cate_5026'),
+            ('战争', 'cate_5028'), ('综艺', 'cate_5029'), ('剧情', 'cate_5030'), ('反转', 'cate_5031'),
+            ('惊悚', 'cate_5132'), ('恐怖', 'cate_5133'),
+        )),
+        ('category_dim_role', '全部设定', (
+            ('神女', 'cate_5223'), ('大男主', 'cate_5224'), ('忠诚男主', 'cate_5226'), ('天之骄子', 'cate_5227'),
+            ('热血硬汉', 'cate_5228'), ('群像', 'cate_5229'), ('团宠', 'cate_5241'), ('大叔', 'cate_5242'),
+            ('美强惨', 'cate_5243'), ('小人物', 'cate_5244'), ('反套路主角', 'cate_5245'), ('市井英雄', 'cate_5247'),
+            ('商界女王', 'cate_5248'), ('直爽女主', 'cate_5250'), ('大女主', 'cate_5260'), ('常胜', 'cate_5201'),
+            ('深藏不露', 'cate_5203'), ('传奇身份', 'cate_5204'), ('无敌强者', 'cate_5205'), ('商界精英', 'cate_5206'),
+            ('业界精英', 'cate_5207'), ('医生', 'cate_5208'), ('法医', 'cate_5209'), ('律师', 'cate_5210'),
+            ('特工', 'cate_5211'), ('黑客', 'cate_5213'), ('厨师', 'cate_5214'), ('厨娘', 'cate_5215'),
+            ('拳击手', 'cate_5216'), ('主播', 'cate_5217'), ('落魄女主', 'cate_5219'), ('血脉错位', 'cate_5220'),
+            ('侠客', 'cate_5235'), ('剑客', 'cate_5236'), ('刺客杀手', 'cate_5237'), ('武林高手', 'cate_5239'),
+            ('少帅', 'cate_5261'), ('年代枭雄', 'cate_5262'), ('书生', 'cate_5263'), ('女帝', 'cate_5265'),
+            ('将军', 'cate_5266'), ('校园焦点', 'cate_5283'), ('天才', 'cate_5285'), ('神童', 'cate_5286'),
+            ('天生灵骨', 'cate_5287'), ('锦鲤', 'cate_5288'), ('狼人', 'cate_5322'), ('萌宠', 'cate_5323'),
+            ('包租公', 'cate_9254'), ('逆境少年', 'cate_9260'), ('外冷内热', 'cate_5291'), ('高冷克制', 'cate_5292'),
+            ('嘴硬心软', 'cate_5293'), ('甜妹', 'cate_5294'), ('清冷女主', 'cate_5295'), ('古灵精怪', 'cate_5296'),
+            ('乖乖女', 'cate_5297'), ('灰姑娘', 'cate_5299'), ('心思缜密', 'cate_5324'), ('毒舌', 'cate_5325'),
+            ('痴情', 'cate_5326'), ('高冷', 'cate_5327'), ('戏精', 'cate_5328'), ('作精', 'cate_5329'),
+            ('不羁少年', 'cate_5330'), ('宠夫', 'cate_5274'), ('宠妻', 'cate_5275'), ('年龄差', 'cate_5276'),
+            ('年上', 'cate_5277'), ('年下', 'cate_5278'), ('白月光', 'cate_5279'), ('欢喜冤家', 'cate_5280'),
+            ('强强联合', 'cate_5332'), ('亲缘纠葛', 'cate_5336'),
+        )),
+        ('category_dim_epoch', '全部背景', (
+            ('未来', 'cate_5311'), ('架空', 'cate_5312'), ('现代', 'cate_5338'), ('古代', 'cate_5339'),
+            ('民国', 'cate_5340'), ('乡村', 'cate_5314'), ('校园', 'cate_5315'), ('职场', 'cate_5301'),
+            ('商界', 'cate_5302'), ('江湖', 'cate_5305'), ('世家', 'cate_5319'), ('星光', 'cate_5320'),
+            ('星际', 'cate_5306'), ('游戏世界', 'cate_5308'), ('荒岛', 'cate_5309'), ('异界', 'cate_5310'),
+            ('方言', 'cate_5331'),
+        )),
+        ('sort', '全部推荐', (
+            ('最新上架', 'online_time'), ('最高热度', 'hot_score'), ('最高收藏', 'hot_collect'),
+        )),
+        ('gender', '全部受众', (
+            ('男频', '1'), ('女频', '0'),
+        )),
+        ('online_time', '全部时间', (
+            ('7天内上新', 'days_7'), ('14天内上新', 'days_14'), ('30天内上新', 'days_30'), ('90天内上新', 'days_90'),
+        )),
+    ),
+    'comic-drama': (
+        ('category_dim_art_style', '全部画风', (
+            ('3D漫', 'cate_5415'), ('2D漫', 'cate_5416'), ('表情包', 'cate_5417'),
+        )),
+        ('category_dim_theme', '全部主题', (
+            ('动作', 'cate_9281'), ('综艺', 'cate_9280'), ('爱情', 'cate_5876'), ('年代', 'cate_5891'),
+            ('反转', 'cate_5898'), ('传奇', 'cate_5912'), ('成长', 'cate_5916'), ('家庭', 'cate_5924'),
+            ('家族', 'cate_5931'), ('萌宝', 'cate_5936'), ('悬疑', 'cate_5939'), ('惊悚', 'cate_5949'),
+            ('恐怖', 'cate_5951'), ('志怪', 'cate_5955'), ('古装', 'cate_5958'), ('玄幻', 'cate_5967'),
+            ('奇幻', 'cate_5975'), ('都市', 'cate_5981'), ('青春', 'cate_5987'), ('喜剧', 'cate_5991'),
+            ('科幻', 'cate_5994'), ('灾难', 'cate_5998'), ('冒险', 'cate_6003'), ('战争', 'cate_6014'),
+            ('剧情', 'cate_6019'), ('魔幻', 'cate_6023'),
+        )),
+        ('category_dim_role', '全部设定', (
+            ('大女主', 'cate_6171'), ('神女', 'cate_6173'), ('大男主', 'cate_6174'), ('忠诚男主', 'cate_6176'),
+            ('热血硬汉', 'cate_6177'), ('群像', 'cate_6178'), ('团宠', 'cate_6179'), ('大叔', 'cate_6180'),
+            ('小人物', 'cate_6181'), ('反套路主角', 'cate_6182'), ('市井英雄', 'cate_6184'), ('商界女王', 'cate_6185'),
+            ('直爽女主', 'cate_6186'), ('废柴', 'cate_6188'), ('银发', 'cate_6190'), ('天之骄子', 'cate_9311'),
+            ('美强惨', 'cate_9313'), ('常胜', 'cate_6192'), ('深藏不露', 'cate_6194'), ('传奇身份', 'cate_6195'),
+            ('无敌强者', 'cate_6196'), ('商界精英', 'cate_6197'), ('业界精英', 'cate_6198'), ('医生', 'cate_6199'),
+            ('黑客', 'cate_6200'), ('厨师', 'cate_6201'), ('厨娘', 'cate_6202'), ('拳击手', 'cate_6203'),
+            ('主播', 'cate_6204'), ('落魄女主', 'cate_6206'), ('血脉错位', 'cate_6207'), ('少帅', 'cate_6208'),
+            ('年代枭雄', 'cate_6209'), ('侠客', 'cate_6211'), ('剑客', 'cate_6212'), ('刺客杀手', 'cate_6213'),
+            ('武林高手', 'cate_6215'), ('校园焦点', 'cate_6219'), ('天才', 'cate_6221'), ('神童', 'cate_6222'),
+            ('天生灵骨', 'cate_6223'), ('锦鲤', 'cate_6224'), ('狼人', 'cate_6226'), ('萌宠', 'cate_6227'),
+            ('诡物', 'cate_6228'), ('异族', 'cate_6229'), ('骑士', 'cate_6230'), ('龙族', 'cate_6231'),
+            ('逆境少年', 'cate_6232'), ('神怪', 'cate_6233'), ('毒士', 'cate_6234'), ('变异体', 'cate_6236'),
+            ('女帝', 'cate_6237'), ('包租公', 'cate_6238'), ('书生', 'cate_9318'), ('将军', 'cate_9321'),
+            ('律师', 'cate_9322'), ('法医', 'cate_9323'), ('仵作', 'cate_9325'), ('特工', 'cate_9326'),
+            ('心思缜密', 'cate_6240'), ('毒舌', 'cate_6241'), ('痴情', 'cate_6242'), ('高冷', 'cate_6243'),
+            ('戏精', 'cate_6244'), ('作精', 'cate_6245'), ('不羁少年', 'cate_6246'), ('高冷克制', 'cate_6247'),
+            ('嘴硬心软', 'cate_6248'), ('清冷女主', 'cate_6249'), ('古灵精怪', 'cate_6250'), ('乖乖女', 'cate_6251'),
+            ('灰姑娘', 'cate_6253'), ('反差萌', 'cate_6254'), ('反差强', 'cate_6255'), ('外冷内热', 'cate_9314'),
+            ('杀伐果断', 'cate_9315'), ('甜妹', 'cate_9316'), ('宠夫', 'cate_6260'), ('宠妻', 'cate_6261'),
+            ('年龄差', 'cate_6262'), ('年上', 'cate_6263'), ('年下', 'cate_6264'), ('白月光', 'cate_6265'),
+            ('欢喜冤家', 'cate_6266'), ('强强联合', 'cate_6267'), ('亲缘纠葛', 'cate_6271'),
+        )),
+        ('category_dim_epoch', '全部背景', (
+            ('现代', 'cate_6274'), ('古代', 'cate_6275'), ('民国', 'cate_6276'), ('未来', 'cate_6278'),
+            ('架空', 'cate_6279'), ('乡村', 'cate_6282'), ('校园', 'cate_6283'), ('世家', 'cate_6288'),
+            ('星光', 'cate_6289'), ('职场', 'cate_6290'), ('商界', 'cate_6291'), ('江湖', 'cate_6292'),
+            ('公路', 'cate_6293'), ('星际', 'cate_6295'), ('游戏世界', 'cate_6297'), ('荒岛', 'cate_6298'),
+            ('异界', 'cate_6299'), ('乱世', 'cate_6301'), ('秘境', 'cate_6302'), ('废土', 'cate_6303'),
+            ('极寒', 'cate_6305'), ('高温', 'cate_6306'), ('洪荒', 'cate_6307'), ('多朝代', 'cate_6308'),
+            ('海洋', 'cate_9333'), ('野外', 'cate_9334'), ('方言', 'cate_6310'), ('英语', 'cate_9461'),
+            ('德语', 'cate_9462'), ('法语', 'cate_9463'), ('日语', 'cate_9464'), ('韩语', 'cate_9465'),
+            ('小语种', 'cate_9473'),
+        )),
+        ('sort', '全部推荐', (
+            ('最新上架', 'online_time'), ('最高热度', 'hot_score'), ('最高收藏', 'hot_collect'),
+        )),
+        ('gender', '全部受众', (
+            ('男频', '1'), ('女频', '0'),
+        )),
+        ('creation_status', '全部状态', (
+            ('已完结', 'creation_status_0'), ('连载中', 'creation_status_1'),
+        )),
+        ('online_time', '全部时间', (
+            ('7天内上新', 'days_7'), ('14天内上新', 'days_14'), ('30天内上新', 'days_30'), ('90天内上新', 'days_90'),
+        )),
+    ),
+    'ai-drama': (
+        ('category_dim_theme', '全部主题', (
+            ('综艺', 'cate_9282'), ('动作', 'cate_9324'), ('爱情', 'cate_5463'), ('年代', 'cate_5464'),
+            ('反转', 'cate_5465'), ('传奇', 'cate_5466'), ('成长', 'cate_5467'), ('家庭', 'cate_5468'),
+            ('家族', 'cate_5469'), ('萌宝', 'cate_5470'), ('悬疑', 'cate_5471'), ('惊悚', 'cate_5472'),
+            ('恐怖', 'cate_5473'), ('志怪', 'cate_5474'), ('古装', 'cate_5475'), ('玄幻', 'cate_5476'),
+            ('奇幻', 'cate_5477'), ('都市', 'cate_5478'), ('青春', 'cate_5479'), ('喜剧', 'cate_5480'),
+            ('科幻', 'cate_5481'), ('灾难', 'cate_5482'), ('冒险', 'cate_5483'), ('战争', 'cate_5484'),
+            ('剧情', 'cate_5485'), ('魔幻', 'cate_5486'),
+        )),
+        ('category_dim_role', '全部设定', (
+            ('大女主', 'cate_5753'), ('神女', 'cate_5755'), ('大男主', 'cate_5756'), ('忠诚男主', 'cate_5758'),
+            ('热血硬汉', 'cate_5759'), ('群像', 'cate_5760'), ('团宠', 'cate_5761'), ('大叔', 'cate_5762'),
+            ('小人物', 'cate_5763'), ('反套路主角', 'cate_5764'), ('市井英雄', 'cate_5766'), ('商界女王', 'cate_5767'),
+            ('直爽女主', 'cate_5768'), ('废柴', 'cate_5770'), ('天之骄子', 'cate_9415'), ('美强惨', 'cate_9417'),
+            ('银发', 'cate_9418'), ('常胜', 'cate_5772'), ('深藏不露', 'cate_5774'), ('传奇身份', 'cate_5775'),
+            ('无敌强者', 'cate_5776'), ('商界精英', 'cate_5777'), ('业界精英', 'cate_5778'), ('医生', 'cate_5779'),
+            ('黑客', 'cate_5780'), ('厨师', 'cate_5781'), ('厨娘', 'cate_5782'), ('拳击手', 'cate_5783'),
+            ('主播', 'cate_5784'), ('落魄女主', 'cate_5786'), ('血脉错位', 'cate_5787'), ('少帅', 'cate_5788'),
+            ('年代枭雄', 'cate_5789'), ('侠客', 'cate_5791'), ('剑客', 'cate_5792'), ('刺客杀手', 'cate_5793'),
+            ('武林高手', 'cate_5795'), ('校园焦点', 'cate_5799'), ('天才', 'cate_5801'), ('神童', 'cate_5802'),
+            ('天生灵骨', 'cate_5803'), ('锦鲤', 'cate_5804'), ('狼人', 'cate_5806'), ('萌宠', 'cate_5807'),
+            ('诡物', 'cate_5808'), ('异族', 'cate_5809'), ('骑士', 'cate_5810'), ('龙族', 'cate_5811'),
+            ('逆境少年', 'cate_5812'), ('书生', 'cate_9424'), ('包租公', 'cate_9425'), ('变异体', 'cate_9426'),
+            ('女帝', 'cate_9428'), ('将军', 'cate_9430'), ('律师', 'cate_9431'), ('毒士', 'cate_9432'),
+            ('法医', 'cate_9433'), ('仵作', 'cate_9434'), ('特工', 'cate_9435'), ('神怪', 'cate_9441'),
+            ('心思缜密', 'cate_5813'), ('毒舌', 'cate_5814'), ('痴情', 'cate_5815'), ('高冷', 'cate_5816'),
+            ('戏精', 'cate_5817'), ('作精', 'cate_5818'), ('不羁少年', 'cate_5819'), ('高冷克制', 'cate_5820'),
+            ('嘴硬心软', 'cate_5821'), ('清冷女主', 'cate_5822'), ('古灵精怪', 'cate_5823'), ('乖乖女', 'cate_5824'),
+            ('灰姑娘', 'cate_5826'), ('反差萌', 'cate_5827'), ('反差强', 'cate_5828'), ('外冷内热', 'cate_9419'),
+            ('杀伐果断', 'cate_9420'), ('甜妹', 'cate_9421'), ('宠夫', 'cate_5832'), ('宠妻', 'cate_5833'),
+            ('年龄差', 'cate_5834'), ('年上', 'cate_5835'), ('年下', 'cate_5836'), ('白月光', 'cate_5837'),
+            ('欢喜冤家', 'cate_5838'), ('强强联合', 'cate_5839'), ('亲缘纠葛', 'cate_5843'),
+        )),
+        ('category_dim_epoch', '全部背景', (
+            ('现代', 'cate_5845'), ('古代', 'cate_5846'), ('民国', 'cate_5847'), ('未来', 'cate_5849'),
+            ('架空', 'cate_5850'), ('乡村', 'cate_5852'), ('校园', 'cate_5853'), ('世家', 'cate_5857'),
+            ('星光', 'cate_5858'), ('职场', 'cate_5859'), ('商界', 'cate_5860'), ('江湖', 'cate_5861'),
+            ('公路', 'cate_5862'), ('星际', 'cate_5863'), ('游戏世界', 'cate_5865'), ('荒岛', 'cate_5866'),
+            ('异界', 'cate_5867'), ('乱世', 'cate_5869'), ('秘境', 'cate_5870'), ('废土', 'cate_5871'),
+            ('极寒', 'cate_5873'), ('高温', 'cate_5874'), ('多朝代', 'cate_9443'), ('洪荒', 'cate_9444'),
+            ('海洋', 'cate_9445'), ('野外', 'cate_9446'), ('方言', 'cate_5875'), ('英语', 'cate_9467'),
+            ('德语', 'cate_9468'), ('法语', 'cate_9469'), ('日语', 'cate_9470'), ('韩语', 'cate_9471'),
+            ('小语种', 'cate_9475'),
+        )),
+        ('sort', '全部推荐', (
+            ('最新上架', 'online_time'), ('最高热度', 'hot_score'), ('最高收藏', 'hot_collect'),
+        )),
+        ('gender', '全部受众', (
+            ('男频', '1'), ('女频', '0'),
+        )),
+        ('online_time', '全部时间', (
+            ('7天内上新', 'days_7'), ('14天内上新', 'days_14'), ('30天内上新', 'days_30'), ('90天内上新', 'days_90'),
+        )),
+    ),
+}
+
 _HG_ROUTES = {k: v for k, v in ((a, b) for a, b, _ in _HG_CONTENT_TYPES)}
 _HG_ALIAS = {
     "all": "real-drama", "latest": "real-drama", "hot": "real-drama",
@@ -646,6 +813,51 @@ def _hg_route_of(tid):
     if t in _HG_ROUTES:
         return t
     return _HG_ALIAS.get(t, "real-drama")
+
+
+def _hg_filter_genre(tid):
+    """内容类型 → (genre, req_scene)，与官方 App 筛选页一致。"""
+    route = _hg_route_of(tid)
+    if route == "comic-drama":
+        return "comic_series", "comic_series"
+    if route == "ai-drama":
+        return "ai_series", "ai_series"
+    return "short_play", "default"
+
+
+def _hg_filter_rows(tid):
+    """把内置的官方面板快照转成 TVBox 的 filter 行（含“全部”）。"""
+    route = _hg_route_of(tid)
+    groups = _HG_FILTER_GROUPS.get(route) or _HG_FILTER_GROUPS["real-drama"]
+    out = []
+    for key, name, items in groups:
+        values = [{"n": u"全部", "v": ""}]
+        values.extend({"n": n, "v": v} for n, v in items)
+        out.append({"key": key, "name": name, "value": values})
+    return out
+
+
+def _hg_filter_theme_id(tid, token):
+    """兼容旧版 cat=slug/中文名：映射到当前主题分类 ID。"""
+    route = _hg_route_of(tid)
+    token = str(token or "").strip()
+    if not token:
+        return ""
+    label = token
+    for r, _n, cats in _HG_CONTENT_TYPES:
+        if r != route:
+            continue
+        for slug, name in cats:
+            if token == slug or token == name:
+                label = name
+                break
+    for key, _name, items in _HG_FILTER_GROUPS.get(route) or ():
+        if key != "category_dim_theme":
+            continue
+        for name, value in items:
+            if name == label:
+                return value
+    return ""
 
 def _hg_category_page(route, cat, page):
     """官方分类页：/category/{route}/{item}?page=N，数据在 _ROUTER_DATA。"""
@@ -3758,6 +3970,14 @@ def _hgthl_u32(x):
     return int(x) & _hgthl_MASK
 
 
+def _hgthl_rol32(value, count):
+    value = _hgthl_u32(value)
+    count &= 31
+    if not count:
+        return value
+    return _hgthl_u32((value << count) | (value >> (32 - count)))
+
+
 def _hgthl_le32(x):
     return struct.pack('<I', _hgthl_u32(x))
 
@@ -3997,17 +4217,122 @@ def _hgthl_third_head(selector, data, epoch):
     return bytes(packed[i] ^ packed[i + 16] for i in range(16))
 
 
+# hash F13 的 branch 0（SHA 分支）常量。视频取流只要 branch 1，搜索族却只认
+# branch 0：_rticket 抖到 branch 1 时接口照样 200，但 body 是 0 字节，看着像下线。
+_HGTHL_BRANCH0_TT = (
+    0xebb64faf, 0x7aadcc2, 0xcf3187bf, 0xe01138ff, 0x6d0bfcff, 0x5a30a3be,
+    0xb41ad638, 0x34180eb8, 0xf233eb6f, 0xb1a584cc, 0xccc30dc7, 0x47d1db51,
+    0xd55653de, 0x70a84fa1, 0x57473c12, 0xf76f0288, 0x2c077f0a, 0xda0dcad0,
+    0xfbb86f6c, 0xfdc4cf00, 0x688a020d, 0xe676c6a6, 0x8cd6338b, 0x1a3c8d0e,
+    0xcce8b06b, 0x6ad0ed0b, 0xa0522717, 0xdc71ac83, 0x2285db71, 0xd5b4dda6,
+    0x736f8650, 0x6560306c, 0x617ce2a6, 0xe423417e, 0x0a40e143, 0x544e4032,
+    0x88dffb2a, 0x716c1ae0, 0x4c467a88, 0x05b23bb3, 0xe1d0b866, 0xbaa3dcb8,
+    0xae3374d3, 0xc3381a50, 0x1702f75b, 0xfe6da368, 0xf0b4cf48, 0x4e0ffbb8,
+    0x72aad10d, 0x26c53a3d, 0xf2bce0f6, 0xb4557581, 0x4a257fdd, 0x8c3182a2,
+    0xab0b3b86, 0x3d5dfb14, 0x4f103634, 0xd37b52d7, 0x444eff16, 0xeb0a33d1,
+    0x6ca86f6e, 0x00284ba7, 0x08387cfa, 0x5fb37586,
+)
+_HGTHL_BRANCH0_IV1 = (0xc4a78580, 0xb3c0fd39, 0xc58c5686, 0xc9aa3ba7, 0xf5a7adf2, 0x963c2ed1)
+_HGTHL_BRANCH0_TAIL = bytes.fromhex('00000000000001a0')
+_HGTHL_BRANCH0_MASK = (
+    (101, 5, 7, 6, 3, 2, 1, 0, 5, 4, 3),
+    (96, 0, 6, 7, 5, 3, 2, 1, 5, 4, 4),
+    (96, 7, 6, 2, 1, 4, 0, 5, 4, 3, 5),
+    (99, 3, 6, 2, 4, 5, 1, 0, 0, 7, 6),
+    (96, 0, 5, 6, 7, 3, 1, 2, 5, 4, 4),
+    (100, 2, 0, 3, 5, 4, 6, 7, 2, 1, 5),
+)
+
+
+def _hgthl_hash_iv(value, data):
+    value = _hgthl_u32(value)
+    for index, byte in enumerate(data):
+        if index & 1:
+            value = _hgthl_u32(~_hgthl_u32((value >> 7) ^ value ^ (byte | (value << 12))))
+        else:
+            value = _hgthl_u32((value >> 4) ^ value ^ (value << 6) ^ byte)
+    return value
+
+
+def _hgthl_sum_md5(data):
+    check = 0x20220420
+    for index in range(12):
+        byte = data[index] if index < len(data) else 0
+        temp = (check >> 3) ^ check if not (index & 1) else (check >> 5) ^ check
+        if index & 1:
+            check = _hgthl_u32(byte | (check << 11))
+            check = _hgthl_u32(~check)
+        else:
+            check = _hgthl_u32(byte ^ (check << 7))
+        check = _hgthl_u32(check ^ temp)
+    return _hgthl_u32((check | 4) ^ 0x1000000)
+
+
+def _hgthl_branch0_hash(iv, iv_v0, query_hash, body_hash, ts_bytes, epoch):
+    iv_v1 = _HGTHL_BRANCH0_IV1[iv_v0]
+    count_v1 = (iv_v1 + epoch + 1) & 0xFF
+    count_v2 = _hgthl_u32(iv_v1 + epoch)
+    rotate = count_v1 & 31
+    table = [v if not rotate else _hgthl_u32((v >> rotate) | (v << (32 - rotate)))
+             for v in _HGTHL_BRANCH0_TT]
+    shift = (count_v2 + 2) & 7
+    pad = bytes(((v | (v << 8)) >> shift) & 0xFF for v in (0xFA, 0x45, 0x61, 0xD7))
+    data = query_hash + body_hash + ts_bytes + pad + _HGTHL_BRANCH0_TAIL
+    words = [int.from_bytes(data[i:i + 4], 'big') for i in range(0, len(data), 4)]
+    first = words[0]
+    for index in range(112):
+        n1 = words[index + 1]
+        n14 = words[index + 14]
+        r1 = _hgthl_rol32(n1, 14) ^ _hgthl_rol32(n1, 25) ^ (n1 >> 3)
+        r2 = _hgthl_rol32(n14, 13) ^ _hgthl_rol32(n14, 15) ^ (n14 >> 10)
+        words.append(_hgthl_u32(first + words[index + 9] + r1 + r2))
+        first = n1
+    initial = [
+        _hgthl_u32((v >> (count_v2 & 31)) | (v << (32 - (count_v2 & 31)))) if count_v2 & 31 else v
+        for v in (0x7ABA4FC8, 0x67166507, 0x6403FA00, 0x340F512F,
+                  984304912, 3005047866, 2874125293, 2152413264)
+    ]
+    chosen = _HGTHL_BRANCH0_MASK[iv_v0]
+    state = initial[:]
+    for index in range(chosen[0]):
+        base = iv_v1 + index
+        n0 = words[base & 127]
+        n1 = ((state[chosen[3]] ^ state[chosen[4]]) & state[chosen[1]]) ^ state[chosen[3]]
+        n2 = _hgthl_rol32(state[chosen[1]], 26) ^ _hgthl_rol32(state[chosen[1]], 21) ^ _hgthl_rol32(state[chosen[1]], 7)
+        n4 = _hgthl_u32(n0 + n1 + n2 + table[base & 63] + state[chosen[5]])
+        n5 = _hgthl_rol32(state[chosen[2]], 30) ^ _hgthl_rol32(state[chosen[2]], 19) ^ _hgthl_rol32(state[chosen[2]], 10)
+        n6 = (state[chosen[2]] & state[chosen[6]]) | ((state[chosen[2]] | state[chosen[6]]) & state[chosen[7]])
+        old = state[chosen[9]]
+        state.insert(0, state.pop())
+        state[chosen[10]] = _hgthl_u32(_hgthl_u32(n5 + n6) + n4)
+        state[chosen[8]] = _hgthl_u32(old + n4)
+    mixed = bytearray(32)
+    for index in range(8):
+        struct.pack_into('>I', mixed, index * 4, _hgthl_u32(state[index] + initial[index]))
+    folded = bytes(a ^ b for a, b in zip(mixed[:16], mixed[16:]))
+    mixed[:16] = folded
+    return bytes(mixed[:16]) + _hgthl_le32(_hgthl_sum_md5(bytes(mixed[:16])))
+
+
 def _hgthl_components(query_hex, body_hex, epoch, material_hex=None, nonce=None, proto_hex=None, normal_jni=False):
     q = _hgthl_sm3(bytes.fromhex(query_hex)).hex()
     selector = _hgthl_sel(q, body_hex, epoch)
     if selector % 3 == 2:
         raise ValueError('PUBLIC_MD5_BRANCH')
     if selector % 3 == 0:
-        raise ValueError('PUBLIC_SHA_BRANCH')
-    head = _hgthl_third_head(selector, bytes.fromhex(q) + bytes.fromhex(body_hex) + _hgthl_le32(epoch), epoch)
-    checksum = _hgthl_raw_checksum(head, 539100192, 12 if normal_jni else 8)
-    checksum = _hgthl_u32((checksum | 4 | 32) ^ 16777216) if normal_jni else _hgthl_u32((checksum & ~4 & ~32) ^ 16777216)
-    result = {'queryHashHex': q, 'selector': selector, 'mixedDigestHex': (head + _hgthl_le32(checksum)).hex()}
+        query_hash = bytes.fromhex(q)
+        body_hash = bytes.fromhex(body_hex)
+        ts_bytes = _hgthl_le32(epoch)
+        iv = _hgthl_hash_iv(_hgthl_hash_iv(_hgthl_hash_iv(0x20230928, query_hash), body_hash), ts_bytes)
+        low = iv & 15
+        head = _hgthl_branch0_hash(iv, (low * 171) >> 9, query_hash, body_hash, ts_bytes, epoch)
+        digest_hex = head.hex()
+    else:
+        head = _hgthl_third_head(selector, bytes.fromhex(q) + bytes.fromhex(body_hex) + _hgthl_le32(epoch), epoch)
+        checksum = _hgthl_raw_checksum(head, 539100192, 12 if normal_jni else 8)
+        checksum = _hgthl_u32((checksum | 4 | 32) ^ 16777216) if normal_jni else _hgthl_u32((checksum & ~4 & ~32) ^ 16777216)
+        digest_hex = (head + _hgthl_le32(checksum)).hex()
+    result = {'queryHashHex': q, 'selector': selector, 'mixedDigestHex': digest_hex}
     if material_hex is not None:
         material = bytes.fromhex(material_hex)
         seed, key = _hgthl_zi(material_hex, nonce)
@@ -4296,8 +4621,8 @@ def _thl_sign_headers(url, body, epoch, identity):
     return headers
 
 
-def _thl_sign_url(base, values, body, epoch, identity):
-    """挑一个 _rticket 让 digest 落在 thirdHead 分支（纯 Python 已覆盖该分支）。"""
+def _thl_sign_url_branch(base, values, body, epoch, identity, branch=1):
+    """挑一个 _rticket 让 digest 落在指定分支，返回 (url, headers, ticket)。"""
     body_hash = hashlib.md5(body).digest().hex() if body else hashlib.md5(b"").digest().hex()
     now = int(time.time() * 1000)
     for off in range(512):
@@ -4305,9 +4630,15 @@ def _thl_sign_url(base, values, body, epoch, identity):
         vals["_rticket"] = str(now + off)
         query = "&".join("%s=%s" % (_v5_encode(k), _v5_encode(v)) for k, v in vals.items())
         url = base + "?" + query
-        if _hgthl_sel(_hgthl_sm3(query.encode("utf-8")).hex(), body_hash, epoch) % 3 == 1:
-            return url, _thl_sign_headers(url, body, epoch, identity)
-    raise HongguoPluginError("取流签名分支不可用")
+        if _hgthl_sel(_hgthl_sm3(query.encode("utf-8")).hex(), body_hash, epoch) % 3 == branch:
+            return url, _thl_sign_headers(url, body, epoch, identity), now + off
+    raise HongguoPluginError("签名分支不可用")
+
+
+def _thl_sign_url(base, values, body, epoch, identity):
+    """视频取流沿用 branch 1，保持原调用方不变。"""
+    url, headers, _ticket = _thl_sign_url_branch(base, values, body, epoch, identity, 1)
+    return url, headers
 
 
 def _v5_app_request(video_id, identity, content_type=1001):
@@ -5498,22 +5829,278 @@ def _hg_home_sections():
     return out
 
 
-_HG_SEARCH_PRIMED = [False]
-# 2026-12：/api/search/result/ 上了字节 bdms 风控（X-TT-System-Error 3），
-# 普通请求稳定 403/444；一旦撞上就不要再每个关键词都白试一次。
-_HG_SEARCH_BLOCKED = [False]
+# ===== 搜索：官方 App 搜索接口（单线程 + 节流 + 短缓存） =====
+# 官网 /api/search/result 走 bdms，纯 Python 请求稳定 444；旧版“扫分类页”兜底
+# 一次要发 24 条并发请求，既慢又容易触发限流。这里改回官方 App 搜索：
+#   GET /reading/bookapi/search/tab/v
+# 每页一条请求，_rticket 抖到 branch 0，失败只重试一次；同一关键词/页 3 分钟内
+# 直接走缓存，所有上游搜索请求串行且间隔不小于 0.8s。
+_HG_APP_SEARCH_URL = ("https://api5-normal-sinfonlinea.fqnovel.com"
+                      "/reading/bookapi/search/tab/v")
+_HG_SEARCH_TTL = 180
+_HG_SEARCH_FAIL_TTL = 45
+_HG_SEARCH_MIN_GAP = 0.8
+_HG_SEARCH_CACHE: dict[tuple, tuple] = {}
+# 官方搜索翻页游标（search_id/passback/next_offset），约 5 分钟过期。
+# 只按关键词+tab 记一页，避免翻页时重复上一页的置顶结果。
+_HG_SEARCH_CURSORS: dict[tuple, dict] = {}
+_HG_SEARCH_CURSOR_TTL = 240
+_HG_SEARCH_LOCK = threading.Lock()
+_HG_SEARCH_LAST = [0.0]
+_HG_WEB_SEARCH_BLOCK_UNTIL = [0.0]
+_HG_APP_SEARCH_SESSION = None
+
+
+def _hg_search_empty() -> dict:
+    return {"searchList": [], "totalCount": 0, "totalPages": 1, "hasMore": False}
+
+
+def _hg_app_search_session():
+    global _HG_APP_SEARCH_SESSION
+    if _HG_APP_SEARCH_SESSION is None:
+        ses = requests.Session()
+        ses.trust_env = False
+        _HG_APP_SEARCH_SESSION = ses
+    return _HG_APP_SEARCH_SESSION
+
+
+def _hg_app_search_values(identity, key, page, tab_type, cursor=None):
+    values = dict(_v5_app_values(identity))
+    # 搜索族与播放族版本指纹分开：搜索用 7.2.2.32 这一套参数。
+    values.update({
+        "version_code": "72232", "version_name": "7.2.2.32",
+        "manifest_version_code": "72232", "update_version_code": "72232",
+        "pv_player": "72232",
+        "query": str(key or "").strip()[:80],
+        "count": "20",
+        "tab_type": "19" if int(tab_type or 11) == 19 else "11",
+        "bookshelf_search_plan": "4",
+        "use_correct": "true",
+        "user_is_login": "0",
+    })
+    if isinstance(cursor, Mapping) and cursor:
+        values["offset"] = str(cursor.get("next_offset") or 0)
+        if cursor.get("search_id"):
+            values["search_id"] = str(cursor["search_id"])
+        if cursor.get("passback"):
+            values["passback"] = str(cursor["passback"])
+    else:
+        values["offset"] = str((max(1, int(page or 1)) - 1) * 20)
+    return values
+
+
+def _hg_app_search_request(key, page, tab_type, cursor=None):
+    key = str(key or "").strip()[:80]
+    if not key:
+        return None
+    try:
+        identity = _v5_identity()
+    except Exception:
+        return None
+    if not identity.get("device_id"):
+        return None
+    epoch = int(time.time())
+    values = _hg_app_search_values(identity, key, page, tab_type, cursor=cursor)
+    values["ts"] = str(epoch)
+    body = b""
+    with _HG_SEARCH_LOCK:
+        gap = _HG_SEARCH_LAST[0] + _HG_SEARCH_MIN_GAP - time.time()
+        if gap > 0:
+            try:
+                time.sleep(gap)
+            except Exception:
+                pass
+        _HG_SEARCH_LAST[0] = time.time()
+        try:
+            url, headers, ticket = _thl_sign_url_branch(
+                _HG_APP_SEARCH_URL, values, body, epoch, identity, 0)
+        except Exception:
+            return None
+        headers.update({
+            "User-Agent": _V5_APP_UA,
+            "Accept": "application/json; charset=utf-8",
+            "x-ss-req-ticket": str(ticket),
+            "x-ss-dp": "8662",
+            "x-tt-store-region": "cn-bj",
+            "x-tt-store-region-src": "did",
+            "x-tt-request-tag": "t=0;n=0",
+            "passport-sdk-version": "50561",
+            "lc": "101",
+            "sdk-version": "2",
+        })
+        cookie = _text(identity.get("cookie"))
+        if cookie:
+            headers["Cookie"] = cookie
+        ses = _hg_app_search_session()
+        for attempt in range(2):
+            response = None
+            try:
+                response = ses.get(url, headers=headers, timeout=12)
+            except Exception:
+                response = None
+            if response is not None:
+                if response.status_code == 200:
+                    try:
+                        data = response.json()
+                    except Exception:
+                        return None
+                    return data if isinstance(data, dict) else None
+                # 5xx/429 才值得重试；403/444/200 空包重试只会多挨一次限流。
+                if response.status_code in (429, 500, 502, 503, 504) and attempt == 0:
+                    try:
+                        time.sleep(0.8)
+                    except Exception:
+                        pass
+                    _HG_SEARCH_LAST[0] = time.time()
+                    continue
+                return None
+            if attempt == 0:
+                try:
+                    time.sleep(0.6)
+                except Exception:
+                    pass
+                _HG_SEARCH_LAST[0] = time.time()
+        return None
+
+
+def _hg_app_search_parse(data, page, tab_type):
+    tabs = [x for x in (data.get("search_tabs") or []) if isinstance(x, Mapping)]
+    wanted = int(tab_type or 11)
+    matched = []
+    for tab in tabs:
+        try:
+            if int(tab.get("tab_type") or 0) == wanted:
+                matched.append(tab)
+        except Exception:
+            continue
+    use = matched or tabs
+    rows = []
+    seen = set()
+    has_more = False
+    for tab in use:
+        has_more = has_more or bool(tab.get("has_more"))
+        for cell in (tab.get("data") or []):
+            if not isinstance(cell, Mapping):
+                continue
+            for video in (cell.get("video_data") or []):
+                if not isinstance(video, Mapping):
+                    continue
+                sid = str(video.get("series_id") or "")
+                title = _text(video.get("title") or video.get("raw_book_name")
+                              or video.get("series_title"))
+                if not sid.isdigit() or not title or sid in seen:
+                    continue
+                try:
+                    count = int(video.get("episode_cnt") or 0)
+                except Exception:
+                    count = 0
+                remarks = _text(video.get("episode_right_text"))
+                if not remarks and count:
+                    remarks = "全%d集" % count
+                seen.add(sid)
+                rows.append({"video_data": {
+                    "series_id": sid,
+                    "series_title": title,
+                    "series_cover": _text(video.get("cover") or video.get("horiz_cover")),
+                    "series_intro": _text(video.get("sub_title")),
+                    "episode_cnt": count,
+                    "episode_right_text": remarks,
+                }})
+                if len(rows) >= 40:
+                    break
+            if len(rows) >= 40:
+                break
+        if len(rows) >= 40:
+            break
+    return rows, has_more
+
+
+def _hg_app_search_cursor(data, tab_type):
+    wanted = int(tab_type or 11)
+    for tab in (data.get("search_tabs") or []):
+        if not isinstance(tab, Mapping):
+            continue
+        try:
+            if int(tab.get("tab_type") or 0) != wanted:
+                continue
+        except Exception:
+            continue
+        if not tab.get("has_more"):
+            return {}
+        try:
+            next_offset = int(tab.get("next_offset") or 0)
+        except Exception:
+            next_offset = 0
+        cursor = {
+            "next_offset": next_offset,
+            "search_id": _text(tab.get("search_id")),
+            "passback": _text(tab.get("passback")),
+        }
+        if next_offset or cursor["passback"] or cursor["search_id"]:
+            return cursor
+    return {}
+
+
+def _hg_app_search(key, page=1, tab_type=11):
+    page = max(1, int(page or 1))
+    tab = int(tab_type or 11)
+    text = str(key or "").strip()[:80]
+    cache_key = (tab, text, page)
+    cursor_key = (tab, text)
+    now = time.time()
+    hit = _HG_SEARCH_CACHE.get(cache_key)
+    if hit and now < hit[0]:
+        return hit[1]
+    cursor = None
+    if page > 1:
+        saved = _HG_SEARCH_CURSORS.get(cursor_key)
+        if (saved and now - float(saved.get("ts") or 0) <= _HG_SEARCH_CURSOR_TTL
+                and int(saved.get("page") or 0) == page - 1):
+            cursor = saved
+    data = _hg_app_search_request(text, page, tab, cursor=cursor)
+    if isinstance(data, Mapping):
+        rows, has_more = _hg_app_search_parse(data, page, tab)
+        fresh = _hg_app_search_cursor(data, tab)
+        if fresh:
+            fresh.update({"page": page, "ts": now})
+            _HG_SEARCH_CURSORS[cursor_key] = fresh
+            _trim_store(_HG_SEARCH_CURSORS, cap=64)
+        else:
+            _HG_SEARCH_CURSORS.pop(cursor_key, None)
+    else:
+        rows, has_more = [], False
+    if rows:
+        payload = {
+            "searchList": rows,
+            "totalCount": 0,
+            "totalPages": page + 1 if (has_more or len(rows) >= 20) else page,
+            "hasMore": has_more,
+        }
+        ttl = _HG_SEARCH_TTL
+    else:
+        payload = _hg_search_empty()
+        ttl = _HG_SEARCH_FAIL_TTL
+    _HG_SEARCH_CACHE[cache_key] = (now + ttl, payload)
+    _trim_store(_HG_SEARCH_CACHE, cap=128)
+    return payload
 
 
 def _search_result_api(key: str, page: int = 1):
-    """官网搜索结果接口；被封时返回 None 并置位 _HG_SEARCH_BLOCKED。"""
-    params = {"aid": "8662", "query": str(key or ""), "page": str(max(1, int(page or 1)))}
+    """官网 result 接口只作单次兜底；撞上 bdms 444 后冷却 10 分钟，不反复试。"""
+    now = time.time()
+    if now < _HG_WEB_SEARCH_BLOCK_UNTIL[0]:
+        return None
+    text = str(key or "").strip()[:30]
+    if not text:
+        return None
+    params = {"aid": "8662", "query": text, "page": str(max(1, int(page or 1)))}
     try:
         r = _hg_session().get(SITE + "/api/search/result/", params=params, timeout=8,
                               headers={"Accept": "application/json, text/plain, */*"})
     except Exception:
         return None
     if r.status_code in (403, 444):
-        _HG_SEARCH_BLOCKED[0] = True
+        _HG_WEB_SEARCH_BLOCK_UNTIL[0] = now + 600
         return None
     if r.status_code != 200:
         return None
@@ -5525,9 +6112,10 @@ def _search_result_api(key: str, page: int = 1):
 
 
 def _suggest_rows(key: str):
-    """单次联想请求，返回 [(原始条目, series_id)]；过滤没有剧集数据的占位条目。"""
+    """单次联想请求，返回带 series_id 的条目；过滤没有剧集数据的占位条目。"""
     try:
-        r = _hg_session().get(SITE + "/api/search/suggestion/", params={"query": str(key or "")},
+        r = _hg_session().get(SITE + "/api/search/suggestion/",
+                              params={"query": str(key or "").strip()[:30]},
                               timeout=8, headers={"Accept": "application/json, text/plain, */*"})
         if r.status_code != 200:
             return []
@@ -5552,178 +6140,284 @@ def _suggest_rows(key: str):
         row = dict(x)
         row["keyword"] = sid
         out.append(row)
+        if len(out) >= 30:
+            break
     return out
 
 
-def _search_suggest(key: str, expand: bool = False) -> dict:
-    """搜索联想接口（未被 bdms 拦截），video_data 里带 series_id/封面/集数。
-
-    expand=True 时追加「第/之/短剧」三个变体，缓解联想接口单次只回 10 条的问题；
-    多季剧靠「第」变体能多拿到几季，通用词靠「之/短剧」能多拿到不同结果。
-    """
-    empty = {"searchList": [], "totalCount": 0, "totalPages": 1, "hasMore": False}
-    text = str(key or "").strip()
-    queries = [text]
-    if expand and len(text) >= 2:
-        queries += [text + u"第", text + u"之", text + u"短剧"]
-    rows = []
-    seen = set()
-    for q in queries:
-        for row in _suggest_rows(q):
-            sid = str(row.get("keyword") or "")
-            if not sid or sid in seen:
-                continue
-            seen.add(sid)
-            rows.append(row)
-            if len(rows) >= 30:
-                break
-        if len(rows) >= 30:
-            break
+def _search_suggest(key: str) -> dict:
+    rows = _suggest_rows(key)
     if not rows:
-        return empty
+        return _hg_search_empty()
     return {"searchList": rows, "totalCount": len(rows), "totalPages": 1, "hasMore": False}
 
 
-def _search_api(key: str, page: int = 1, expand: bool = False) -> dict:
-    """搜索：官网 result 接口优先，被 bdms 风控后自动切联想接口。
+def _search_api(key: str, page: int = 1, tab_type: int = 11) -> dict:
+    """搜索：官方 App 接口优先，官网 result / 联想接口仅作单次兜底。"""
+    data = _hg_app_search(key, page, tab_type)
+    if data.get("searchList"):
+        return data
+    web = _search_result_api(key, page)
+    if web and web.get("searchList"):
+        try:
+            total_pages = int(web.get("totalPages") or 1)
+        except Exception:
+            total_pages = 1
+        try:
+            total_count = int(web.get("totalCount") or 0)
+        except Exception:
+            total_count = 0
+        return {"searchList": web.get("searchList") or [], "totalCount": total_count,
+                "totalPages": max(1, total_pages), "hasMore": bool(web.get("hasMore"))}
+    return _search_suggest(key)
 
-    搜索页已改成客户端渲染，result 接口现在要 bdms 签名；联想接口仍然匿名。
-    一部十季剧要搜七八次，result 一旦 444 就永久置位，后面直接走联想，
-    避免每个季度都白挨一次 403。
-    """
-    empty = {"searchList": [], "totalCount": 0, "totalPages": 1, "hasMore": False}
-    if not _HG_SEARCH_BLOCKED[0]:
-        data = _search_result_api(key, page)
-        if data and data.get("searchList"):
+
+def _search_loader(key: str, page: int = 1, tab_type: int = 11) -> dict:
+    return _search_api(key, page, tab_type=tab_type)
+
+
+# ===== 分类筛选：官方 App 筛选页（多维 select_items，单请求一页） =====
+# POST /reading/distribution/category/landpage/v1/
+# 该接口与搜索族一样要签名，但在分支 1；body 为明文 JSON，limit=18。
+_HG_FILTER_URL = ("https://api5-normal-sinfonlinea.fqnovel.com"
+                  "/reading/distribution/category/landpage/v1/")
+_HG_FILTER_KEYS = (
+    "category_dim_epoch", "online_time", "gender", "category_dim_role",
+    "genre", "creation_status", "sort", "category_dim_theme",
+    "category_dim_art_style",
+)
+_HG_FILTER_PAGE_SIZE = 18
+_HG_FILTER_TTL = 180
+_HG_FILTER_FAIL_TTL = 45
+# 官方翻页靠 session_id + filter_ids(已看过) + next_offset；游标按“分类+条件”保存。
+_HG_FILTER_CURSORS: dict[tuple, dict] = {}
+_HG_FILTER_CURSOR_TTL = 3600
+_HG_FILTER_MAX_CATCHUP = 6
+_HG_FILTER_CACHE: dict[tuple, tuple] = {}
+
+
+def _hg_filter_item(video):
+    if not isinstance(video, Mapping):
+        return None
+    sid = str(video.get("series_id") or video.get("recommend_group_id") or "")
+    title = _text(video.get("title") or video.get("series_title")
+                  or video.get("raw_book_name"))
+    if not sid.isdigit() or not title:
+        return None
+    try:
+        count = int(video.get("episode_cnt") or 0)
+    except Exception:
+        count = 0
+    return {
+        "vod_id": sid,
+        "vod_name": title,
+        "vod_pic": _text(video.get("cover") or video.get("horiz_cover")),
+        "vod_remarks": ("全%d集" % count) if count else "",
+        "vod_content": _text(video.get("video_desc")),
+    }
+
+
+def _hg_filter_request(scene, genre, selections, offset=0, session="", seen=None):
+    """单页筛选请求：串行节流，成功/失败都只重试一次。"""
+    try:
+        identity = _v5_identity()
+    except Exception:
+        return None
+    if not identity.get("device_id"):
+        return None
+    epoch = int(time.time())
+    values = dict(_v5_app_values(identity))
+    values.update({
+        "version_code": "73932", "version_name": "7.3.9.32",
+        "manifest_version_code": "73932", "update_version_code": "73932",
+        "pv_player": "73932",
+    })
+    values["ts"] = str(epoch)
+    items = {key: [] for key in _HG_FILTER_KEYS}
+    items["genre"] = [genre]
+    for key in _HG_FILTER_KEYS:
+        if key == "genre":
+            continue
+        vals = [str(v).strip() for v in (selections.get(key) or []) if str(v).strip()]
+        if vals:
+            items[key] = vals
+    body = {
+        "filter_ids": ",".join(str(x) for x in (seen or []) if str(x)),
+        "req_scene": scene,
+        "offset": max(0, int(offset or 0)),
+        "limit": _HG_FILTER_PAGE_SIZE,
+        "need_selector_panel": False,
+        "select_items": items,
+        "session_id": str(session or ""),
+        "req_type": "only_content",
+    }
+    raw = json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    with _HG_SEARCH_LOCK:
+        gap = _HG_SEARCH_LAST[0] + _HG_SEARCH_MIN_GAP - time.time()
+        if gap > 0:
             try:
-                total_pages = int(data.get("totalPages") or 1)
-            except Exception:
-                total_pages = 1
-            try:
-                total_count = int(data.get("totalCount") or 0)
-            except Exception:
-                total_count = 0
-            return {"searchList": data.get("searchList") or [], "totalCount": total_count,
-                    "totalPages": max(1, total_pages), "hasMore": bool(data.get("hasMore"))}
-        if not _HG_SEARCH_PRIMED[0] and not _HG_SEARCH_BLOCKED[0]:
-            # 极少数情况下上游要 ttwid 才回数据：补一次首页再试（仅一次）
-            _HG_SEARCH_PRIMED[0] = True
-            try:
-                _hg_session().get(SITE + "/", timeout=8)
+                time.sleep(gap)
             except Exception:
                 pass
-            data = _search_result_api(key, page)
-            if data and data.get("searchList"):
+        _HG_SEARCH_LAST[0] = time.time()
+        try:
+            url, headers, ticket = _thl_sign_url_branch(
+                _HG_FILTER_URL, values, raw, epoch, identity, 1)
+        except Exception:
+            return None
+        headers.update({
+            "User-Agent": _V5_APP_UA,
+            "Accept": "application/json; charset=utf-8",
+            "Content-Type": "application/json; charset=UTF-8",
+            "x-ss-stub": hashlib.md5(raw).hexdigest().upper(),
+            "x-ss-req-ticket": str(ticket),
+            "x-ss-dp": "8662",
+            "x-tt-request-tag": "t=0;n=0",
+            "passport-sdk-version": "50561",
+            "sdk-version": "2",
+            "x-xs-from-web": "0",
+        })
+        cookie = _text(identity.get("cookie"))
+        if cookie:
+            headers["Cookie"] = cookie
+        ses = _hg_app_search_session()
+        for attempt in range(2):
+            response = None
+            try:
+                response = ses.post(url, headers=headers, data=raw, timeout=12)
+            except Exception:
+                response = None
+            if response is not None:
+                if response.status_code == 200:
+                    try:
+                        data = response.json()
+                    except Exception:
+                        return None
+                    if not isinstance(data, dict):
+                        return None
+                    code = data.get("code")
+                    if code is None or str(code) in ("0", "200"):
+                        return data
+                    return None
+                if response.status_code in (429, 500, 502, 503, 504) and attempt == 0:
+                    try:
+                        time.sleep(0.8)
+                    except Exception:
+                        pass
+                    _HG_SEARCH_LAST[0] = time.time()
+                    continue
+                return None
+            if attempt == 0:
                 try:
-                    total_count = int(data.get("totalCount") or 0)
+                    time.sleep(0.6)
                 except Exception:
-                    total_count = 0
-                return {"searchList": data.get("searchList") or [], "totalCount": total_count,
-                        "totalPages": 1, "hasMore": bool(data.get("hasMore"))}
-    return _search_suggest(key, expand=expand)
+                    pass
+                _HG_SEARCH_LAST[0] = time.time()
+    return None
 
 
-def _search_loader(key: str, page: int = 1, expand: bool = False) -> dict:
-    """搜索：优先官网 XHR 接口，失败退回旧 SSR 页（已多半无数据，仅兜底）。"""
-    api = _search_api(key, page, expand=expand)
-    if api.get("searchList"):
-        return api
-    last = {}
-    for attempt in range(2):
-        try:
-            data = _data(SITE + "/search/" + quote(str(key), safe=""))
-            loaded = (data.get("loaderData") or {}).get("search_(keyword)/page") or {}
-            if loaded.get("searchList"):
-                return loaded
-            last = loaded or last
-        except Exception:
-            pass
-        try:
-            time.sleep(0.4 * (attempt + 1))
-        except Exception:
-            pass
-    return last
-
-
-def _search_by_keywords(keywords, page: int) -> dict:
-    """多关键词轮换：第 N 页用第 N 个关键词（循环），避免搜索无法翻页。"""
+def _hg_filter_page(tid, genre, scene, selections, page):
     page = max(1, int(page or 1))
-    kws = [k for k in (keywords or []) if k]
-    if not kws:
-        kws = ["短剧"]
-    key = kws[(page - 1) % len(kws)]
-    p = _search_loader(key)
-    rows = p.get("searchList") or []
-    # 去重空 id
-    out = []
-    seen = set()
-    for x in rows:
-        it = _item(x)
-        vid = str(it.get("vod_id") or "")
-        if not vid or vid in seen:
-            continue
-        seen.add(vid)
-        out.append(it)
-    # 虚拟页数：关键词数；若站点有 totalCount 也参考
-    total = int(p.get("totalCount") or 0)
-    pagecount = max(len(kws), (total + 9) // 10 if total else len(kws))
-    return {
-        "page": page,
-        "pagecount": max(1, pagecount),
-        "limit": len(out),
-        "total": total or len(out) * pagecount,
-        "list": out,
-    }
+    norm = tuple(sorted((k, tuple(v)) for k, v in (selections or {}).items() if v))
+    key = str(tid)
+    cursor_key = (key, norm)
 
+    def cache_get(p):
+        hit = _HG_FILTER_CACHE.get((key, norm, p))
+        if hit and time.time() < hit[0]:
+            return hit[1]
+        return None
 
-def _hg_search_scan(key, page=1, max_pages=8):
-    """搜索兜底：官方搜索接口被风控时，扫官方分类页按标题命中（并发）。"""
-    key = str(key or "").strip()
-    page = max(1, int(page or 1))
-    empty = {"page": page, "pagecount": 1, "limit": 0, "total": 0, "list": []}
-    if not key:
-        return empty
-    routes = [r for r, _n, _c in _HG_CONTENT_TYPES]
-    jobs = [(r, p) for r in routes for p in range(1, max_pages + 1)]
+    def cache_put(p, payload, ok):
+        ttl = _HG_FILTER_TTL if ok else _HG_FILTER_FAIL_TTL
+        _HG_FILTER_CACHE[(key, norm, p)] = (time.time() + ttl, payload)
+        _trim_store(_HG_FILTER_CACHE, cap=128)
 
-    def work(rp):
-        r, p = rp
-        try:
-            return _hg_category_page(r, "", p).get("recommendList") or []
-        except Exception:
-            return []
+    def remember(p, payload):
+        if not payload.get("ok") or not payload.get("list"):
+            return
+        _HG_FILTER_CURSORS[cursor_key] = {
+            "page": p,
+            "next_offset": payload.get("next_offset") or 0,
+            "session": payload.get("session") or "",
+            "seen": list(payload.get("seen") or []),
+            "ts": time.time(),
+        }
+        _trim_store(_HG_FILTER_CURSORS, cap=64)
 
-    hits = []
-    seen = set()
-    try:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-            for rows in ex.map(work, jobs):
-                for x in rows:
-                    if not isinstance(x, dict):
-                        continue
-                    nm = str(x.get("series_name") or x.get("series_title") or "")
-                    if key and key not in nm:
-                        continue
-                    it = _item(x)
-                    vid = str(it.get("vod_id") or "")
-                    if not vid or vid in seen:
-                        continue
-                    seen.add(vid)
-                    hits.append(it)
-    except Exception:
-        pass
-    if not hits:
-        return empty
-    per = 20
-    st = (page - 1) * per
-    chunk = hits[st:st + per]
-    return {
-        "page": page,
-        "pagecount": max(1, (len(hits) + per - 1) // per),
-        "limit": len(chunk),
-        "total": len(hits),
-        "list": chunk,
-    }
+    def fetch(p, offset, session, seen):
+        data = _hg_filter_request(scene, genre, selections, offset, session, seen)
+        ok = isinstance(data, Mapping)
+        items = []
+        has_more = False
+        next_offset = 0
+        session_id = ""
+        if ok:
+            payload = data.get("data") or {}
+            has_more = bool(payload.get("has_more"))
+            try:
+                next_offset = int(payload.get("next_offset") or 0)
+            except Exception:
+                next_offset = 0
+            session_id = _text(payload.get("session_id"))
+            seen_page = set()
+            for video in payload.get("video_data") or []:
+                item = _hg_filter_item(video)
+                if not item or item["vod_id"] in seen_page:
+                    continue
+                seen_page.add(item["vod_id"])
+                items.append(item)
+        result = {
+            "list": items,
+            "hasMore": has_more,
+            "next_offset": next_offset,
+            "session": session_id,
+            "seen": list(seen or []) + [x["vod_id"] for x in items],
+            "ok": ok,
+        }
+        cache_put(p, result, bool(items))
+        return result, ok
+
+    hit = cache_get(page)
+    if hit is not None:
+        return hit
+
+    if page == 1:
+        offset, session, seen = 0, "", []
+    else:
+        cursor = _HG_FILTER_CURSORS.get(cursor_key)
+        if (cursor and time.time() - float(cursor.get("ts") or 0) <= _HG_FILTER_CURSOR_TTL
+                and int(cursor.get("page") or 0) == page - 1):
+            offset = int(cursor.get("next_offset") or 0)
+            session = str(cursor.get("session") or "")
+            seen = list(cursor.get("seen") or [])
+        else:
+            prev = cache_get(page - 1)
+            if prev is not None and prev.get("ok") and prev.get("hasMore"):
+                offset = int(prev.get("next_offset") or 0)
+                session = str(prev.get("session") or "")
+                seen = list(prev.get("seen") or [])
+            elif page - 1 > _HG_FILTER_MAX_CATCHUP:
+                # 极深跳页不逐页补齐，直接按偏移取，避免长时间阻塞
+                offset, session, seen = (page - 1) * _HG_FILTER_PAGE_SIZE, "", []
+            else:
+                offset, session, seen = 0, "", []
+                for p in range(1, page):
+                    cached = cache_get(p)
+                    if cached is None:
+                        cached, ok = fetch(p, offset, session, seen)
+                        if not ok:
+                            return {"list": [], "hasMore": False, "ok": False}
+                    if not cached.get("ok") or not cached.get("hasMore"):
+                        return {"list": [], "hasMore": False, "ok": False}
+                    offset = int(cached.get("next_offset") or 0)
+                    session = str(cached.get("session") or "")
+                    seen = list(cached.get("seen") or [])
+                    remember(p, cached)
+    result, ok = fetch(page, offset, session, seen)
+    if ok:
+        remember(page, result)
+    return result
 
 
 # =============================================================================
@@ -6528,16 +7222,9 @@ class Spider(_BaseSpider):
             pass
 
     def homeContent(self, filter):
-        """分类=官方内容类型（真人剧/漫剧/AI剧），二级分类取官方分类路由。"""
+        """分类=官方内容类型（真人剧/漫剧/AI剧），筛选=官方 App 完整面板。"""
         class_list = [{"type_id": k, "type_name": n} for k, n, _ in _HG_CONTENT_TYPES]
-        filters = {}
-        for k, _n, cats in _HG_CONTENT_TYPES:
-            if len(cats) > 1:
-                filters[k] = [{
-                    "key": "cat",
-                    "name": "分类",
-                    "value": [{"n": nm, "v": v} for v, nm in cats],
-                }]
+        filters = {k: _hg_filter_rows(k) for k, _n, _c in _HG_CONTENT_TYPES}
         vlist = []
         try:
             vlist = _hg_home_sections()
@@ -6550,7 +7237,7 @@ class Spider(_BaseSpider):
         return {"class": class_list, "filters": filters, "list": vlist}
 
     def categoryContent(self, tid, pg, filter, extend):
-        """走官方分类页 /category/{route}/{item}?page=N，标题取官方 series_name。"""
+        """官方 App 筛选页：主题/设定/背景/画风/推荐/受众/状态/时间可叠加。"""
         try:
             page = max(1, int(pg))
         except (TypeError, ValueError):
@@ -6562,27 +7249,66 @@ class Spider(_BaseSpider):
                 ext = json.loads(extend)
             except Exception:
                 ext = {}
-        elif isinstance(extend, dict):
+        elif isinstance(extend, Mapping):
             ext = dict(extend)
+        if isinstance(filter, Mapping):
+            for key in _HG_FILTER_KEYS:
+                if key not in ext and key in filter:
+                    ext[key] = filter.get(key)
+            if "cat" not in ext and filter.get("cat"):
+                ext["cat"] = filter.get("cat")
+        groups = _HG_FILTER_GROUPS.get(route) or ()
+        allowed = {key for key, _name, _items in groups}
+        selections = {}
+        for key in allowed:
+            value = ext.get(key)
+            if isinstance(value, (list, tuple)):
+                value = value[0] if value else ""
+            value = str(value or "").strip()
+            if value and value.lower() not in ("all", "全部", "default", "all_cat"):
+                selections[key] = [value]
+        # 旧版 cat=slug/中文名配置仍可用：映射到主题分类 ID
         cat = str(ext.get("cat") or ext.get("分类") or "").strip()
-        if isinstance(filter, dict):
-            f2 = str(filter.get("cat") or filter.get("分类") or "").strip()
-            if f2 and not cat:
-                cat = f2
         if cat in ("all", "全部", "0", "all_cat"):
             cat = ""
+        if cat and "category_dim_theme" not in selections:
+            theme = _hg_filter_theme_id(route, cat)
+            if theme:
+                selections["category_dim_theme"] = [theme]
+        genre, scene = _hg_filter_genre(route)
         try:
-            p = _hg_category_page(route, cat, page)
+            p = _hg_filter_page(route, genre, scene, selections, page)
+            rows = p.get("list") or []
+            has_more = bool(p.get("hasMore"))
         except Exception:
-            p = _hg_category_page("real-drama", cat, page)
-        rows = p.get("recommendList") or []
-        page_data = p.get("pagination") or {}
+            rows = []
+            has_more = False
+        if not rows and not selections:
+            # 筛选接口临时不可用时，未选条件仍退回官网分类页
+            try:
+                p2 = _hg_category_page(route, "", page)
+                raw = p2.get("recommendList") or []
+                page_data = p2.get("pagination") or {}
+                out = [_cat_item(x) for x in raw]
+                if out:
+                    return {
+                        "page": page,
+                        "pagecount": int(page_data.get("totalPages") or 1),
+                        "limit": len(out),
+                        "total": int(page_data.get("total") or len(out)),
+                        "list": out,
+                    }
+            except Exception:
+                pass
+        total = (page - 1) * _HG_FILTER_PAGE_SIZE + len(rows)
+        if has_more:
+            total += _HG_FILTER_PAGE_SIZE
         return {
             "page": page,
-            "pagecount": int(page_data.get("totalPages") or 1),
+            "pagecount": page + 1 if has_more else page,
             "limit": len(rows),
-            "total": int(page_data.get("total") or len(rows)),
-            "list": _hg_cat_list(rows),
+            "total": total,
+            "list": rows,
         }
 
     def searchContent(self, key, quick=False, pg="1"):
@@ -6591,17 +7317,11 @@ class Spider(_BaseSpider):
         except (TypeError, ValueError):
             page = 1
         key = str(key or "").strip() or "短剧"
-        # 漫剧相关搜索走关键词轮换，提升翻页体验
-        if key in ("漫剧", "动漫短剧"):
-            return _search_by_keywords(_MANJU_KEYWORDS, page)
-
-        p = _search_loader(key, page, expand=(page == 1))
+        # 漫剧搜索走官方 tab 19；其余走综合 tab 11。搜索本身单线程、带节流和缓存，
+        # 不再扫分类页，也不再为每次搜索并发预热详情。
+        tab_type = 19 if key in ("漫剧", "动漫短剧") else 11
+        p = _search_loader(key, page, tab_type=tab_type)
         rows = p.get("searchList") or []
-        if not rows:
-            # 官方搜索风控不可用时，扫官方分类页按标题命中兜底
-            scanned = _hg_search_scan(key, page)
-            if scanned.get("list"):
-                return scanned
         try:
             total = int(p.get("totalCount") or 0)
         except Exception:
@@ -6621,13 +7341,9 @@ class Spider(_BaseSpider):
             out.append(it)
         if not total:
             total = len(out)
-        try:
-            _hg_prefetch([x.get("vod_id") for x in out], 2)
-        except Exception:
-            pass
         return {
             "page": page,
-            "pagecount": max(1, min(50, total_pages if total_pages else 1)),
+            "pagecount": max(page, min(50, total_pages if total_pages else 1)),
             "limit": len(out),
             "total": total,
             "list": out,
