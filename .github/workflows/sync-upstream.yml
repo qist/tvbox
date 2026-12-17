@@ -1,0 +1,51 @@
+name: Sync Upstream
+
+on:
+  schedule:
+    - cron: '0 10 * * *' # 每天 UTC 10点（北京时间下午 18点）
+  workflow_dispatch:      # 允许手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync with Upstream
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const upstream_owner = 'qist';
+            const upstream_repo = 'tvbox';
+            const upstream_branch = 'master'; // 如果上游主分支是 main，请改这里
+            
+            const my_owner = context.repo.owner;
+            const my_repo = context.repo.repo;
+            const my_branch = 'master'; // 你的主分支名
+
+            console.log(`正在合并上游仓库 ${upstream_owner}/${upstream_repo} 到你的仓库...`);
+
+            try {
+              // 调用 GitHub API 执行同步
+              const result = await github.rest.repos.mergeUpstream({
+                owner: my_owner,
+                repo: my_repo,
+                branch: my_branch
+              });
+              
+              if (result.status === 200) {
+                console.log('✅ 同步成功！已拉取最新代码。');
+              } else {
+                console.log('ℹ️ 仓库已是最新，无需同步。');
+              }
+            } catch (error) {
+              // 处理各种报错情况
+              if (error.status === 409) {
+                console.log('⚠️ 出现合并冲突（Conflict）。这通常是因为你本地修改了文件，且上游也修改了同一处。');
+                console.log('💡 请手动前往 GitHub 网页端点击 "Sync fork"，或者解决冲突后再运行。');
+              } else {
+                console.error('❌ 同步失败，错误信息：', error.message);
+                throw error;
+              }
+            }
