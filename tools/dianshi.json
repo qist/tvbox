@@ -22,6 +22,8 @@
 {"key": "TVB云播","name": "TVB云播","type": 3,"api": "./py/TVB云播.py","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
 {"key": "红果短剧","name": "红果 • 短剧","type": 3,"api": "./py/红果短剧.py","genre": "shortdrama"},
 {"key": "jsdb","name": "金陵 • 影视","type": 3,"api": "./py/jsdb.py","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1},
+{"key": "dongpiandi","name": "懂片帝 • AI","type": 3,"api": "./py/懂片帝.py","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
+{"key": "ikanpp","name": "iKanPP • 外","type": 3,"api": "./py/ikanpp.py","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
 
 {"key": "电影天堂","name": "影视 • 电影天堂","type": 1,"api": "http://caiji.dyttzyapi.com/api.php/provide/vod","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"playerType":2},
 {"key":"xkyk_4k_pan","name":"影视 • 星光4K[直连]","type":1,"api":"https://xkykmovie.com/api/maccms","searchable":1,"quickSearch":1,"filterable":1,"changeable":1,"categories":["电影","电视剧","动漫","综艺","纪录片"]},
