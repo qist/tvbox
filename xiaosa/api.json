@@ -1,5 +1,5 @@
 {
-  "spider": "./spider.jar;md5;bdad398303a38c5ae0715baf490fa484",
+  "spider": "./spider.jar;md5;443ed322062ff4945c34de48a5b16c35",
   "wallpaper": "http://127.0.0.1:9978/proxy?do=wallpaper",
   "logo": "https://pic7.fukit.cn/autoupload/gE6Y0Af2tjXBCNig6CtNDI12_FRYNb81z6UPhMWD8iI/20251224/dJkT/1080X1080/logo.jpg/webp",
   "danmaku": "http://127.0.0.1:9978/proxy?do=danmaku&name={name}&episode={episode}",
