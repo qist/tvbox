@@ -35,6 +35,7 @@
 {"key":"MissAV","name":"MissAV","type":3,"api":"csp_Miss","searchable":1,"recordable":0,"style":{"type":"rect","ratio":1.78}},
 {"key":"Hanime","name":"Hanime","type":3,"api":"csp_Hanime","searchable":1,"recordable":0,"style":{"type":"rect","ratio":0.68}},
 {"key":"drpy_js_ss直播","name":"ss直播","type":3,"api":"./js/ss直播.js","timeout":30},
+{"key":"py_36直播","name":"36直播","type":3,"api":"./py/36直播.py","searchable":1,"quickSearch":1,"changeable":1,"timeout":60},
 {"key":"drpy_js_Missav","name":"Missav","type":3,"api":"./js/Missav.js"},
 {"key":"drpy_js_玩偶姐姐","name":"玩偶姐姐","type":3,"api":"./js/玩偶姐姐.js"},
 {"key":"drpy_js_朱古力","name":"朱古力","type":3,"api":"./js/朱古力.js"},
