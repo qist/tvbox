@@ -48,6 +48,24 @@ function textOf(html) {
         .trim();
 }
 
+// 播放器页把正片直链写在 const mysvg，部分接口则给 result_v2
+function extractStream(html) {
+    const text = String(html || "");
+    let m = text.match(/const\s+mysvg\s*=\s*['"](https?:[^'"]+)['"]/i)
+        || text.match(/var\s+result_v2\s*=\s*(\{[\s\S]*?\});/i);
+    if (!m) return "";
+    if (m[1].charAt(0) === "{") {
+        try {
+            const data = JSON.parse(m[1]).data || "";
+            const real = decodeURIComponent(data.split("").reverse().join(""));
+            if (/^https?:\/\//i.test(real)) return real;
+        } catch (e) {
+        }
+        return "";
+    }
+    return unescapeHtml(m[1]);
+}
+
 // 站长缓存页会被雷池 WAF 动态加密，带随机参数走未缓存直出页面
 function addCacheBuster(url) {
     const sep = url.indexOf("?") >= 0 ? "&" : "?";
@@ -229,6 +247,10 @@ const logic = {
         const pageUrl = /^https?:\/\//i.test(raw) ? raw : HOST + (raw.charAt(0) === "/" ? "" : "/") + raw;
         const html = await get(pageUrl, HOST + "/");
         if (!html) return {parse: 0, jx: 0, url: ""};
+        const direct = extractStream(html);
+        if (direct) {
+            return {parse: 0, jx: 0, url: direct, header: {"User-Agent": UA, "Referer": HOST + "/"}};
+        }
 
         let m = html.match(/<div[^>]*class="videoplay[^"]*"[^>]*>[\s\S]*?<iframe[^>]*src="([^"]+)"/i)
             || html.match(/<iframe[^>]*class="[^"]*viframe[^"]*"[^>]*src="([^"]+)"/i)
@@ -253,6 +275,10 @@ const logic = {
             }
             try {
                 const ph = await http(iframe, {headers: {"User-Agent": UA, "Referer": pageUrl}});
+                const sv = extractStream(ph);
+                if (sv) {
+                    return {parse: 0, jx: 0, url: sv, header: {"User-Agent": UA, "Referer": HOST + "/"}};
+                }
                 const dm = String(ph || "").match(/https?:\/\/[^"'\s<>]+\.m3u8[^"'\s<>]*/i);
                 if (dm) return {parse: 0, jx: 0, url: unescapeHtml(dm[0])};
             } catch (e) {
