@@ -1,5 +1,5 @@
 {
-  "spider": "./jar/spider.jar;md5;abd01f5cd491db4c4519d1d399f87b83",
+  "spider": "./jar/spider.jar;md5;137c889689f94023965c21eced36fb80",
   "lives": [
     {"name": "live","boot": false,"type": 0,"url": "./tv.txt","playerType": 2,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"}
   ],
@@ -23,11 +23,10 @@
     {"key": "红果短剧","name": "红果 • 短剧","type": 3,"api": "./py/红果短剧.py","genre": "shortdrama"},
     {"key": "jsdb","name": "金陵 • 影视","type": 3,"api": "./py/jsdb.py","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1},
     {"key": "热播影视","name": "热播 • APP","type": 3,"api": "csp_AppRJ","searchable": 1,"quickSearch": 1,"filterable": 0,"ext": {"url": "http://v.rbotv.cn"}},
-    {"key": "快映fox","name": "快映 • APP","type": 3,"api": "csp_AppFox","searchable": 1,"quickSearch": 1,"filterable": 0,"ext": "./json/ky4kbgq7b273.json"},
     {"key": "一起影视","name": "一起 • APP","type": 3,"api": "csp_AppYQK","searchable": 1,"quickSearch": 1,"filterable": 0},
+    {"key": "天鹅","name": "天鹅 • APP","type": 3,"api": "csp_AppTe","searchable": 1,"quickSearch": 1,"filterable": 0},
     {"key": "咕噜","name": "咕噜 • APP","type": 3,"api": "csp_Gulu","searchable": 1,"quickSearch": 1,"filterable": 1},
     {"key": "布布","name": "布布 • APP","type": 3,"api": "csp_YunDuo","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": {"host": "https://323433ssdfd.top","finger": "WF-2c064bc5b3400788f31b848849bc3a60f835423ba2dfe69d7ea93974c216e4f2","aid": "com.web.player","sk": "WEB-50a8e9c84a1dc05669a692ded99a2dac46527229e607a7be15db88dbc59059d1","client": "8f3d2a1c7b6e5d4c9a0b1f2e3d4c5b6a","sign": "ddtvf65f3a83d6d9ad6f"}},
-    {"key": "马猴影视","name": "马猴 • APP","type": 3,"api": "csp_App3Q","ext": {"host": "https://skykb.com","finger": "SF-A962FEC75DA28D7514F2A16580334272A78AC0A8429F10C94F47C1BAFC876E3F","updateId": "43c1ef69-3748-aaeb-317f-c621c77653ee","deviceBrand": "vivo","deviceModel": "V2309A","pkg": "com.damahou.tv","sk": "SK-woniu-thanks","ver": "1"}},
     {"key": "韩圈","name": "韩圈 • APP","type": 3,"api": "csp_Hxq","searchable": 1,"quickSearch": 1,"filterable": 1},
     {"key": "师兄","name": "师兄 • APP","type": 3,"api": "csp_AppV7","ext": {"host": "http://appp.dsx.ac/ndsx.php","version": "4.0.6","version_number": "4006","pk_id": "com.qdsj.zxt.hzjc","build_time": "1790053427039","sign_md5": "56a4bb80bd67422e9c5b48f003d445c8","apk_length": "59954699","platform": "","platform_version": "TP1A.220624.014","user_agent": "Dart/3.11 (dart:io)"}},
     {"key": "剧圈99","name": "剧圈 • APP","type": 3,"api": "csp_App99","ext": {"host": "http://124.221.3.182:19987/app/bn","versionName": "1.2.0","name": "剧圈圈","package": "com.qingtangxiaozhuan.xyz","buildNumber": "2002","buildSignature": "054FA8DDA4319C6B6A9B954CA5777541C993F00B1B0BD4394F7EDE48184C4594"}},
@@ -45,7 +44,6 @@
     {"key": "玩偶","name": "玩偶 • 4K","type": 3,"api": "csp_Wogg","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"ext": {"site": ["https://www.wogg.live","https://woggpan.888484.xyz","https://wogg.xxooo.cf","https://woggpan.xxooo.cf"]},"timeout": 60},
     {"key": "快映","name": "快映 • 4K","type": 3,"api": "csp_PanWebShare","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"ext": {"site": ["http://xsayang.fun","http://38.76.197.172:12521"]},"timeout": 60},
     {"key": "木偶","name": "木偶 • 4K","type": 3,"api": "csp_PanWebShare","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"ext": {"site": ["https://123.666291.xyz","https://666.666291.xyz","https://www.muou.site","https://www.muou.asia"]},"timeout": 60},
-    {"key": "蜡笔","name": "蜡笔 • 4K","type": 3,"api": "csp_PanWebShare","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"ext": {"site": ["https://www.fmcf.fun","https://www.mmpanpan.site","http://tvpanpan.site","http://www.tvpanpan.site"]},"timeout": 60},
     {"key": "闪电","name": "闪电 • 4K","type": 3,"api": "csp_PanWebShare","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"ext": {"site": ["http://sd.sduc.live","http://go.sduc.store"]},"timeout": 60},
     {"key": "多多","name": "多多 • 4K","type": 3,"api": "csp_PanWebShare","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"ext": {"site": ["https://tv.yydsys.top","https://tv.yydsys.cc","https://tv.214521.xyz"]},"timeout": 60},
     {"key": "虎斑","name": "虎斑 • 4K","type": 3,"api": "csp_PanWebShare","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"ext": {"site": ["http://xhban.xyz","http://38.76.197.172:16969"]},"timeout": 60},
@@ -103,6 +101,7 @@
     {"key": "酷乐","name": "酷乐 • 搜索","type": 3,"api": "csp_KuLe","searchable": 1,"quickSearch": 0,"filterable": 0,"timeout": 60},
     {"key": "百酷","name": "百酷 • 搜索","type": 3,"api": "csp_Baiku","searchable": 1,"quickSearch": 0,"filterable": 0,"timeout": 60},
     {"key": "趣盘","name": "趣盘 • 搜索","type": 3,"api": "csp_QuPanSo","searchable": 1,"quickSearch": 0,"filterable": 0,"timeout": 60},
+    {"key": "鬼鬼","name": "鬼鬼 • 搜索","type": 3,"api": "csp_GuiGui","searchable": 1,"quickSearch": 0,"filterable": 0,"timeout": 60},
     {"key": "88看球","name": "88 • 看球","type": 3,"api": "csp_Sports88","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
     {"key": "飞球体育","name": "飞球 • 体育","type": 3,"api": "csp_SportsFeiqiu","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
     {"key": "瓜子体育","name": "瓜子 • 体育","type": 3,"api": "csp_SportsGuazi","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
