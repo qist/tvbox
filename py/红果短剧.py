@@ -3733,6 +3733,11 @@ def _encode_device(device: Mapping[str, Any]) -> bytes:
 #   log5-applog-lf.fqnovel.com/service/2/device_register/ 注册，随机 ID 一律空包。
 
 _V5_VIDEO_MODEL_URL = "https://api5-normal-sinfonlinea.fqnovel.com/novel/player/video_model/v1/"
+# 2026-12-23 实测：video_model/v1 会校验 medusa proto 字段 16 令牌，缺失即回 200 空包；
+# multi_video_model/v1 旧请求体（mixed_video_id_map + video_platform=1024）不校验该字段，
+# 留作 video_model 异常时的兜底。
+_V5_MULTI_VIDEO_MODEL_URL = ("https://api5-normal-sinfonlinea.fqnovel.com"
+                             "/novel/player/multi_video_model/v1/")
 
 
 def _v5_encode(value):
@@ -3927,7 +3932,7 @@ def _v5_app_values(identity):
         "ac": "wifi", "host_abi": "arm64-v8a", "dragon_device_type": "pad",
         "pv_player": "74332", "compliance_status": "0", "need_personal_recommend": "1",
         "player_so_load": "1", "is_android_pad_screen": "1",
-        "rom_version": "V417IR+release-keys",
+        "rom_version": "V417IR release-keys",
         "iid": identity["install_id"], "device_id": identity["device_id"],
         "klink_egdi": _text(identity.get("klink_egdi")),
     }
@@ -3939,7 +3944,11 @@ _APP_VIDS_CACHE = {}
 _APP_FEED_URL = ("https://api5-normal-sinfonlinea.fqnovel.com"
                  "/reading/distribution/book_pack_fields/inner_feed_detail/v1")
 _APP_ALBUM_URL = "https://api5-normal-sinfonlinea.fqnovel.com/novel/player/album_detail/v1/"
-_APP_VIDEO_DETAIL_URL = "https://reading.snssdk.com/novel/player/video_detail/v1/"
+# 2026-12-23 实测：reading.snssdk.com 的 video_detail/v1 回 200 空包，api5 网关正常
+_APP_VIDEO_DETAIL_URLS = (
+    "https://api5-normal-sinfonlinea.fqnovel.com/novel/player/video_detail/v1/",
+    "https://api5-normal-sinfonlineb.fqnovel.com/novel/player/video_detail/v1/",
+)
 _V5_APP_UA = ("com.phoenix.read/74332 (Linux; U; Android 15; zh_CN_#Hans; "
               "2211133C; Build/V417IR;tt-ok/3.12.13.20)")
 
@@ -4582,6 +4591,18 @@ def _hgthl_sign(url, body, epoch, device):
     }
 
 
+_HGTHL_TOKEN_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+_hgthl_medusa_token = ""
+
+
+def _hgthl_get_medusa_token():
+    """medusa proto 字段 16 的 25 位令牌；2026-12-23 抓包实测缺失或长度不符会被判空包。"""
+    global _hgthl_medusa_token
+    if not _hgthl_medusa_token:
+        _hgthl_medusa_token = "".join(random.choice(_HGTHL_TOKEN_CHARS) for _ in range(25))
+    return _hgthl_medusa_token
+
+
 def _hgthl_produce(url, body, epoch, device, randoms, counter=1):
     query = url.split('?', 1)[1]
     body_hash = hashlib.md5(body).digest() if body is not None else bytes(16)
@@ -4596,6 +4617,7 @@ def _hgthl_produce(url, body, epoch, device, randoms, counter=1):
         _hgthl_profile_bytes(4, '8662'),
         _hgthl_profile_bytes(5, did),
         _hgthl_profile_bytes(6, _hgthl_CONFIG_ID),
+        _hgthl_profile_bytes(7, '7.4.3.32'),
         _hgthl_profile_bytes(8, 'v04.10.03-ml-android'),
         _hgthl_profile_integer(9, 67764992),
         _hgthl_profile_bytes(10, bytes(8)),
@@ -4603,6 +4625,7 @@ def _hgthl_produce(url, body, epoch, device, randoms, counter=1):
         _hgthl_profile_bytes(13, bytes.fromhex(digest['mixedDigestHex'])),
         _hgthl_profile_bytes(14, bytes.fromhex(digest['queryHashHex'])[:6]),
         _hgthl_profile_bytes(15, state),
+        _hgthl_profile_bytes(16, _hgthl_get_medusa_token()),
         _hgthl_profile_integer(17, epoch),
     ])
     sig = _hgthl_packet(proto.hex(), _hgthl_MATERIAL.hex(), randoms,
@@ -4650,6 +4673,36 @@ def _v5_app_request(video_id, identity, content_type=1001):
     headers.update({
         "User-Agent": _V5_APP_UA,
         "Accept": "application/json; charset=utf-8,application/x-protobuf",
+        "Content-Encoding": "gzip",
+        "x-ss-req-ticket": str(now_ms),
+    })
+    cookie = _text(identity.get("cookie"))
+    if cookie:
+        headers["Cookie"] = cookie
+    return url, headers, body
+
+
+def _v5_multi_app_request(video_id, identity, content_type=1004):
+    """multi_video_model/v1 旧请求体（2026-12-23 实测仍可用，返回全量清晰度）。"""
+    payload = {
+        "biz_param": {
+            "detail_page_version": 0, "device_level": 3, "disable_digg_stat": False,
+            "disable_video_relate_book": False, "need_all_video_definition": True,
+            "need_mp4_align": False, "use_os_player": False, "use_server_dns": False,
+            "video_platform": 1024,
+        },
+        "mixed_video_id_map": {str(content_type): [str(video_id)]},
+    }
+    body = gzip.compress(json.dumps(payload, ensure_ascii=False,
+                                    separators=(",", ":")).encode("utf-8"))
+    now_ms = int(time.time() * 1000)
+    values = dict(_v5_app_values(identity))
+    url, headers = _thl_sign_url(_V5_MULTI_VIDEO_MODEL_URL, values, body,
+                                 now_ms // 1000, identity)
+    headers.update({
+        "User-Agent": _V5_APP_UA,
+        "Accept": "application/json; charset=utf-8,application/x-protobuf",
+        "Content-Type": "application/json; charset=utf-8",
         "Content-Encoding": "gzip",
         "x-ss-req-ticket": str(now_ms),
     })
@@ -4790,21 +4843,30 @@ def _app_video_detail(series_id):
     """App 详情接口（带 v5 签名）：返回含全部分集 vid 的 video_data。"""
     try:
         ident = _v5_identity()
-        values = dict(_v5_app_values(ident))
         body = json.dumps({"series_id": str(series_id)}, separators=(",", ":")).encode("utf-8")
         now_ms = int(time.time() * 1000)
-        url, headers = _thl_sign_url(_APP_VIDEO_DETAIL_URL, values, body,
-                                     now_ms // 1000, ident)
-        headers.update({
-            "User-Agent": _V5_APP_UA,
-            "Accept": "application/json; charset=utf-8,application/x-protobuf",
-            "Content-Type": "application/json; charset=UTF-8",
-            "x-ss-req-ticket": str(now_ms),
-        })
         cookie = _text(ident.get("cookie"))
-        if cookie:
-            headers["Cookie"] = cookie
-        resp = requests.post(url, headers=headers, data=body, timeout=20)
+        resp = None
+        for base in _APP_VIDEO_DETAIL_URLS:
+            try:
+                url, headers = _thl_sign_url(base, dict(_v5_app_values(ident)), body,
+                                             now_ms // 1000, ident)
+                headers.update({
+                    "User-Agent": _V5_APP_UA,
+                    "Accept": "application/json; charset=utf-8,application/x-protobuf",
+                    "Content-Type": "application/json; charset=UTF-8",
+                    "x-ss-req-ticket": str(now_ms),
+                })
+                if cookie:
+                    headers["Cookie"] = cookie
+                r = requests.post(url, headers=headers, data=body, timeout=20)
+                if r.status_code == 200 and r.content:
+                    resp = r
+                    break
+            except Exception:
+                continue
+        if resp is None:
+            return {}
         vd = (resp.json().get("data") or {}).get("video_data") or {}
         if isinstance(vd, Mapping):
             for _e in vd.get("video_list") or []:
@@ -4868,27 +4930,34 @@ def _v5_model_from(data, video_id):
 
 
 def _video_model_v5(video_id, config):
-    """App 现行取流：video_model/v1 + 内置 thl 签名。"""
+    """App 现行取流：video_model/v1 优先，multi_video_model/v1 兜底（内置 thl 签名）。"""
     last_error = None
     for attempt in range(3):
         # 首次用缓存身份；第 2 次换新身份重试并落盘；第 3 次沿用，避免反复注册
         identity = _v5_identity(fresh=(attempt == 1))
         ct_cached = _APP_CONTENT_TYPE.get(str(video_id))
-        for ct in ([ct_cached] if ct_cached else (1001, 1004)):
-            try:
-                url, headers, body = _v5_app_request(video_id, identity, ct)
-                resp = requests.post(url, headers=headers, data=body, timeout=20)
-                if resp.status_code == 200 and resp.content:
-                    try:
-                        model = _v5_model_from(resp.json(), video_id)
-                    except ValueError:
-                        model = None
-                    if model:
-                        _APP_CONTENT_TYPE[str(video_id)] = ct
-                        return model
-                last_error = "上游取流接口返回空响应（HTTP %s）" % resp.status_code
-            except Exception as err:
-                last_error = "%s" % err
+        # content_type 必须与接口 map 的键一致：短剧 1004、视频 1001，1024 兜底
+        types = ([ct_cached] if ct_cached else []) + [
+            ct for ct in (1004, 1001, 1024) if ct != ct_cached
+        ]
+        for ct in types:
+            for build in (_v5_app_request, _v5_multi_app_request):
+                try:
+                    url, headers, body = build(video_id, identity, ct)
+                    resp = requests.post(url, headers=headers, data=body, timeout=20)
+                    if resp.status_code == 200 and resp.content:
+                        try:
+                            model = _v5_model_from(resp.json(), video_id)
+                        except ValueError:
+                            model = None
+                        if model:
+                            _APP_CONTENT_TYPE[str(video_id)] = ct
+                            return model
+                        last_error = "video_model 数据为空"
+                    else:
+                        last_error = "上游取流接口返回空响应（HTTP %s）" % resp.status_code
+                except Exception as err:
+                    last_error = "%s" % err
     raise HongguoPluginError(last_error or "上游取流接口返回空响应（HTTP 200）")
 
 
