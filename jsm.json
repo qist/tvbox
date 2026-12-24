@@ -1,5 +1,5 @@
 {
-  "spider": "./jar/spider.jar;md5;f30709a53c0cddd1504477a50e6b7db2",
+  "spider": "./jar/spider.jar;md5;979a0f38641dc90f27fcb0f1209cf025",
   "lives": [
     {"name": "live","type": 0,"url": "https://epg.pw/test_channels.m3u","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
     {"name": "ipv6","type": 0,"url": "./tvboxtv.txt","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
@@ -31,6 +31,7 @@
     {"key": "热播影视","name": "热播 • APP","type": 3,"api": "csp_AppRJ","searchable": 1,"quickSearch": 1,"filterable": 0,"ext": {"url": "http://v.rbotv.cn"}},
     {"key": "一起影视","name": "一起 • APP","type": 3,"api": "csp_AppYQK","searchable": 1,"quickSearch": 1,"filterable": 0},
     {"key": "天鹅","name": "天鹅 • APP","type": 3,"api": "csp_AppTe","searchable": 1,"quickSearch": 1,"filterable": 0},
+    {"key": "看么","name": "看么 • APP","type": 3,"api": "csp_KanJuMe","searchable": 1,"quickSearch": 1,"filterable": 0},
     {"key": "咕噜","name": "咕噜 • APP","type": 3,"api": "csp_Gulu","searchable": 1,"quickSearch": 1,"filterable": 1},
     {"key": "韩圈","name": "韩圈 • APP","type": 3,"api": "csp_Hxq","searchable": 1,"quickSearch": 1,"filterable": 1},
     {"key": "多多","name": "多多 • APP","type": 3,"api": "csp_YunDuo","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": {"host": "https://dduotv.com","id": "WF-2c064bc5b3400788f31b848849bc3a60f835423ba2dfe69d7ea93974c216e4f2","dev": "com.web.player","sk": "WEB-50a8e9c84a1dc05669a692ded99a2dac46527229e607a7be15db88dbc59059d1","x_client": "8f3d2a1c7b6e5d4c9a0b1f2e3d4c5b6a","web-sign": "ddtvf65f3a83d8d9ad6f"}},
@@ -43,6 +44,7 @@
     {"key": "苹果","name": "苹果 • APP","type": 3,"api": "csp_AppDrama","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": {"appName": "小苹果","publicKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCduNEnfxGaLuQRk5ABzXHhPV43zi00sCHjLo8BYc+Wi6xXm2b4v0i28Sq4WlNCKhseft9fz8kO/qLr6/022o1RcuOU7e4GFL3U9WnNODwRBYSYWd+K8nqpI/tAUDmZEBGRWqjrc7x6aMl3A+xpnWkLbPCLsuhbuuUE3tv09oeOpwIDAQAB","dataKey": "S0VNDTJHOFHHCNMRAW5IV2TOS2PBPQ==","dataIv": "OC1A06E197EF10CF3F6058CA7A803B5E","pkg": "com.juechufsh.android.xpg1","host": "","site": "https://xpgandroid03-1372779881.cos.ap-beijing.myqcloud.com/app_xpg_android.txt","version": "1.0.0.3","decrypt": "1"}},
     {"key": "蓝鹰","name": "蓝鹰 • APP","type": 3,"api": "csp_AppQi","searchable": 1,"changeable": 1,"ext": {"site": "https://xinlanyinghb.oss-cn-wuhan-lr.aliyuncs.com/lysjzx.txt","dataKey": "URTv126FWgep6QQy","dataIv": "URTv126FWgep6QQy","init": "initV122","ua": "okhttp/3.10.0"}},
     {"key": "蓝鸟","name": "蓝鸟 • APP","type": 3,"api": "csp_AppQi","searchable": 1,"changeable": 1,"ext": {"site": "https://lanyingjisu.oss-cn-wuhan-lr.aliyuncs.com/lyjszx.txt","dataKey": "oW5UxZ5kWVr1DI69","dataIv": "oW5UxZ5kWVr1DI69","init": "initV122","ua": "okhttp/3.10.0"}},
+    {"key": "星缘","name": "星梦 • APP","type": 3,"api": "csp_AppGet","searchable": 1,"changeable": 1,"ext": {"site": "https://ys.vidz.asia/yz.txt","dataKey": "29f93259f461f29c","dataIv": "29f93259f461f29c"}},
     {"key": "茉莉Get","name": "茉莉 • APP","type": 3,"api": "csp_AppGet","searchable": 1,"changeable": 1,"ext": {"site": "https://allinadmin.oss-cn-hangzhou.aliyuncs.com/bk/9.txt","dataKey": "88689667dce61725","dataIv": "88689667dce61725","ua": "ExoPlayerLib/2.18.1"}},
     {"key": "ACFun","name": "ACFun • 合集","type": 3,"api": "csp_ACFun","searchable": 1,"quickSearch": 0,"filterable": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.433}},
     {"key": "哔哩合集","name": "哔哩 • 合集","type": 3,"api": "csp_Bili","searchable": 1,"quickSearch": 0,"filterable": 0,"changeable": 0,"style": {"type": "rect","ratio": 1.433},"ext": {"n": "哔哩合集","cookie": "http://127.0.0.1:9978/file/TVBox/bili_cookie.txt"}},
@@ -59,7 +61,7 @@
     {"key": "立播","name": "立播 • 4K","type": 3,"api": "csp_Libvio","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://libvio.host","https://www.libvio.to","https://libviobd.com"]},"timeout": 60},
     {"key": "搬运","name": "搬运 • 4K","type": 3,"api": "csp_BanYunDao","searchable": 1,"quickSearch": 1,"timeout": 60},
     {"key": "指南","name": "指南 • 4K","type": 3,"api": "csp_4KZhinan","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://4kzn.com"]},"timeout": 60},
-    {"key": "茉莉","name": "茉莉 • 4K","type": 3,"api": "csp_HDmoli","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://www.hdmoli.me","https://www.hdmoli.org"]},"timeout": 60},
+    {"key": "茉莉","name": "茉莉 • 4K","type": 3,"api": "csp_HDmoli","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://www.hdmoli.com","https://www.hdmoli.pro"]},"timeout": 60},
     {"key": "泡沫","name": "泡沫 • 4K","type": 3,"api": "csp_Pomo","searchable": 1,"quickSearch": 1,"ext": {"site": ["https://pomo.mom","https://pomo4k.mom","https://www.omo1.cc","https://www.omo2.cc","https://www.omo3.cc"]},"timeout": 60},
     {"key": "爱盼","name": "爱盼 • 4K","type": 3,"api": "csp_AiPan","searchable": 1,"quickSearch": 1,"timeout": 60},
     {"key": "移动","name": "移动 • 4K","type": 3,"api": "csp_Yidong4K","searchable": 1,"quickSearch": 1,"timeout": 60},
