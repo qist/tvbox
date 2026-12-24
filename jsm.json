@@ -1,5 +1,5 @@
 {
-  "spider": "./jar/spider.jar;md5;01fc2ced8062bad012ae54891fa4fbd4",
+  "spider": "./jar/spider.jar;md5;93329a25dc76e1485e1f97ca740c8ac3",
   "lives": [
     {"name": "migu","type": 0,"url": "https://develop202.github.io/migu_video/interface.txt","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
     {"name": "live","type": 0,"url": "https://epg.pw/test_channels.m3u","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
@@ -26,6 +26,7 @@
     {"key": "热播影视","name": "热播 • APP","type": 3,"api": "csp_AppRJ","searchable": 1,"quickSearch": 1,"filterable": 0,"ext": {"url": "http://v.rbotv.cn"}},
     {"key": "一起影视","name": "一起 • APP","type": 3,"api": "csp_AppYQK","searchable": 1,"quickSearch": 1,"filterable": 0},
     {"key": "天鹅","name": "天鹅 • APP","type": 3,"api": "csp_AppTe","searchable": 1,"quickSearch": 1,"filterable": 0},
+    {"key": "看么","name": "看么 • APP","type": 3,"api": "csp_KanJuMe","searchable": 1,"quickSearch": 1,"filterable": 0},
     {"key": "咕噜","name": "咕噜 • APP","type": 3,"api": "csp_Gulu","searchable": 1,"quickSearch": 1,"filterable": 1},
     {"key": "韩圈","name": "韩圈 • APP","type": 3,"api": "csp_Hxq","searchable": 1,"quickSearch": 1,"filterable": 1},
     {"key": "多多","name": "多多 • APP","type": 3,"api": "csp_YunDuo","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": {"host": "https://dduotv.com","id": "WF-2c064bc5b3400788f31b848849bc3a60f835423ba2dfe69d7ea93974c216e4f2","dev": "com.web.player","sk": "WEB-50a8e9c84a1dc05669a692ded99a2dac46527229e607a7be15db88dbc59059d1","x_client": "8f3d2a1c7b6e5d4c9a0b1f2e3d4c5b6a","web-sign": "ddtvf65f3a83d8d9ad6f"}},
