@@ -1,5 +1,5 @@
 {
-  "spider": "./spider.jar;md5;93329a25dc76e1485e1f97ca740c8ac3",
+  "spider": "./spider.jar;md5;7c90293e14ef9763f669edd40d8501af",
   "wallpaper": "http://127.0.0.1:9978/proxy?do=wallpaper",
   "logo": "https://pic7.fukit.cn/autoupload/gE6Y0Af2tjXBCNig6CtNDI12_FRYNb81z6UPhMWD8iI/20251224/dJkT/1080X1080/logo.jpg/webp",
   "danmaku": "http://127.0.0.1:9978/proxy?do=danmaku&name={name}&episode={episode}",
@@ -118,7 +118,7 @@
     {"key": "push_agent","name": "手机 • 推送","type": 3,"api": "csp_Push","searchable": 0,"filterable": 0,"changeable": 0,"hide": 1}
   ],
   "lives": [
-    {}
+    {"name": "Kimentanm","type": 0,"url": "./json/iptv.m3u","playerType": 2}
   ],
   "parses": [
     {"name": "聚合","type": 3,"url": "Web"},
