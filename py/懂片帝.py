@@ -3,7 +3,9 @@
 """
 懂片帝 (dongpian9.com) - AI找片/片单与播放 内容均从互联网收集而来 仅供交流学习使用 严禁用于商业用途
 """
+import re
 import time
+import json
 import secrets
 import hashlib
 import hmac
@@ -64,6 +66,18 @@ class Spider(Spider):
     def _host_name(self):
         return urllib.parse.urlparse(self.host).netloc
 
+    def _signed_headers(self, method, full_path):
+        ts = str(int(time.time() * 1000))
+        nonce = secrets.token_hex(16)
+        msg = f'{method}\n{full_path}\n{ts}\n{nonce}'
+        sig = hmac.new(self.sign_key, msg.encode('utf-8'), hashlib.sha256).hexdigest()
+        return {
+            'X-AI-Movie-Site-Host': self._host_name(),
+            'x-ai-movie-timestamp': ts,
+            'x-ai-movie-nonce': nonce,
+            'x-ai-movie-signature': sig,
+        }
+
     def _signed_get(self, path, params=None):
         if params:
             pairs = [(k, str(v)) for k, v in params.items() if v is not None and str(v) != '']
@@ -71,19 +85,25 @@ class Spider(Spider):
         else:
             full_path = path
         for _ in range(3):
-            ts = str(int(time.time() * 1000))
-            nonce = secrets.token_hex(16)
-            msg = f'GET\n{full_path}\n{ts}\n{nonce}'
-            sig = hmac.new(self.sign_key, msg.encode('utf-8'), hashlib.sha256).hexdigest()
-            headers = {
-                'X-AI-Movie-Site-Host': self._host_name(),
-                'x-ai-movie-timestamp': ts,
-                'x-ai-movie-nonce': nonce,
-                'x-ai-movie-signature': sig,
-            }
             try:
-                r = self.session.get(self.host + full_path, headers=headers, timeout=self.timeout)
+                r = self.session.get(self.host + full_path, headers=self._signed_headers('GET', full_path), timeout=self.timeout)
                 if r.status_code == 200:
+                    data = r.json()
+                    if data is not None:
+                        return data
+            except Exception:
+                pass
+            time.sleep(0.4)
+        return None
+
+    def _signed_post(self, path, body):
+        payload = json.dumps(body, separators=(',', ':'), ensure_ascii=False)
+        for _ in range(3):
+            try:
+                headers = self._signed_headers('POST', path)
+                headers['Content-Type'] = 'application/json'
+                r = self.session.post(self.host + path, data=payload.encode('utf-8'), headers=headers, timeout=self.timeout)
+                if r.status_code in (200, 201):
                     data = r.json()
                     if data is not None:
                         return data
@@ -202,6 +222,37 @@ class Spider(Spider):
             offset = int(next_offset)
         return episodes
 
+    @staticmethod
+    def _official_options(data):
+        opts = (data or {}).get('line_options') or []
+        return [
+            o for o in opts
+            if o.get('url_kind') == 'resolve_ticket'
+            or str(o.get('url') or '').startswith('resolve://')
+        ]
+
+    @staticmethod
+    def _ticket_of(option):
+        url = str((option or {}).get('url') or '')
+        return url[len('resolve://'):] if url.startswith('resolve://') else url
+
+    def _resolve_ticket(self, ticket):
+        data = self._signed_post('/v1/playback/resolve-line', {'ticket': ticket})
+        line = (data or {}).get('line') or {}
+        url = str(line.get('url') or '')
+        return url if url.startswith('http') else ''
+
+    @staticmethod
+    def _line_name(label, used):
+        name = re.sub(r'[\$#|~]', ' ', str(label or '')).strip() or '官方'
+        base = name
+        idx = 2
+        while name in used:
+            name = f'{base}({idx})'
+            idx += 1
+        used.add(name)
+        return name
+
     def detailContent(self, ids):
         if not ids or not ids[0]:
             return {'list': []}
@@ -216,7 +267,31 @@ class Spider(Spider):
             if not token:
                 continue
             name = ep.get('title') or ep.get('display_name') or ep.get('key') or f'第{i + 1}集'
-            play_urls.append(f'{name}${token}')
+            play_urls.append((name, token))
+        play_from = '懂片帝'
+        play_url = '#'.join(f'{name}${token}' for name, token in play_urls)
+        if play_urls:
+            first = self._signed_get(
+                f'/v1/playback/resolve/{urllib.parse.quote(play_urls[0][1], safe="")}',
+                {'view': 'compact'},
+            )
+            official = self._official_options(first)
+            seen = set()
+            lines = []
+            for o in official:
+                ticket = self._ticket_of(o)
+                if ticket and ticket not in seen:
+                    seen.add(ticket)
+                    lines.append(o.get('label') or o.get('display_label') or o.get('provider_id') or '官方')
+            if lines:
+                used = set()
+                froms = [self._line_name(label, used) for label in lines]
+                groups = [
+                    '#'.join(f'{name}${idx}~{token}' for name, token in play_urls)
+                    for idx in range(len(lines))
+                ]
+                play_from = '$$$'.join(froms)
+                play_url = '$$$'.join(groups)
         actors = data.get('actors') or []
         directors = data.get('directors') or []
         genres = data.get('genres') or []
@@ -232,8 +307,8 @@ class Spider(Spider):
             'vod_director': ' / '.join([str(d) for d in directors if d]),
             'vod_content': data.get('description') or '',
             'vod_remarks': data.get('remarks') or data.get('episode_progress_text') or '',
-            'vod_play_from': '懂片帝',
-            'vod_play_url': '#'.join(play_urls),
+            'vod_play_from': play_from,
+            'vod_play_url': play_url,
         }
         return {'list': [vod]}
 
@@ -242,29 +317,48 @@ class Spider(Spider):
         headers = {'User-Agent': self.header['User-Agent'], 'Referer': self.host + '/'}
         if raw.startswith('http'):
             return {'parse': 0, 'url': raw, 'header': headers, 'playUrl': ''}
+        idx = None
+        token = raw
+        if '~' in raw:
+            prefix, _, rest = raw.partition('~')
+            if prefix.isdigit():
+                idx = int(prefix)
+                token = rest
         data = self._signed_get(
-            f'/v1/playback/resolve/{urllib.parse.quote(raw, safe="")}',
+            f'/v1/playback/resolve/{urllib.parse.quote(token, safe="")}',
             {'view': 'compact'},
         )
         url = ''
         if data:
-            opts = data.get('line_options') or []
-            direct = [
-                o for o in opts
-                if o.get('resolved')
-                and str(o.get('url', '')).startswith('http')
-                and o.get('url_kind') in ('m3u8', 'mp4')
-            ]
-            if direct:
-                selected = [o for o in direct if o.get('selected')]
-                url = (selected or direct)[0].get('url', '')
-            if not url:
-                cur = data.get('current_episode') or {}
-                urls = cur.get('urls') or {}
-                for v in urls.values():
-                    if isinstance(v, str) and v.startswith('http'):
-                        url = v
+            official = self._official_options(data)
+            if idx is not None and idx < len(official):
+                url = self._resolve_ticket(self._ticket_of(official[idx]))
+            if idx is not None:
+                return {'parse': 0, 'url': url, 'header': headers, 'playUrl': ''}
+            if not url and flag and flag != '懂片帝':
+                for o in official:
+                    label = o.get('label') or o.get('display_label') or ''
+                    if str(flag) == self._line_name(label, set()):
+                        url = self._resolve_ticket(self._ticket_of(o))
                         break
+            if not url:
+                opts = data.get('line_options') or []
+                direct = [
+                    o for o in opts
+                    if o.get('resolved')
+                    and str(o.get('url', '')).startswith('http')
+                    and o.get('url_kind') in ('m3u8', 'mp4')
+                ]
+                if direct:
+                    selected = [o for o in direct if o.get('selected')]
+                    url = (selected or direct)[0].get('url', '')
+                if not url:
+                    cur = data.get('current_episode') or {}
+                    urls = cur.get('urls') or {}
+                    for v in urls.values():
+                        if isinstance(v, str) and v.startswith('http'):
+                            url = v
+                            break
         return {'parse': 0, 'url': url, 'header': headers, 'playUrl': ''}
 
     def fetch(self, url):
