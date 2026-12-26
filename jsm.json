@@ -1,5 +1,5 @@
 {
-  "spider": "./jar/spider.jar;md5;0bee965f16e9128829fab50d6fa1d873",
+  "spider": "./jar/spider.jar;md5;e0f7a48eceb1ae8362355dcee6f226a5",
   "lives": [
     {"name": "live","type": 0,"url": "https://epg.pw/test_channels.m3u","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
     {"name": "ipv6","type": 0,"url": "./tvboxtv.txt","playerType": 1,"ua": "okhttp/3.8.1","timeout": 20,"epg": "https://epg.cdn.loc.cc/?ch={name}&date={date}","logo": "https://logo.wyfc.qzz.io/{name}.png"},
