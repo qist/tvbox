@@ -163,7 +163,8 @@ class Spider(Spider):
 
     def _handshake(self):
         priv = ECC.generate(curve='P-256')
-        pub = priv.public_key().export_key(format='raw')
+        point = priv.public_key().pointQ
+        pub = b'\x04' + int(point.x).to_bytes(32, 'big') + int(point.y).to_bytes(32, 'big')
         body = self._pb_bytes(1, pub) + self._pb_bytes(2, '1.0.0') + self._pb_bytes(
             3, self._pb_var(1, 1) + self._pb_var(2, 1) + self._pb_var(3, 1)
         )
@@ -184,14 +185,24 @@ class Spider(Spider):
                 server_pub = value
         if not sid or not server_pub:
             return False
-        shared = priv.d * ECC.import_key(server_pub, curve_name='P-256').pointQ
-        secret = shared.x.to_bytes(32, 'big')
+        if len(server_pub) == 65 and server_pub[0] == 4:
+            server_key = ECC.construct(
+                curve='P-256',
+                point_x=int.from_bytes(server_pub[1:33], 'big'),
+                point_y=int.from_bytes(server_pub[33:65], 'big'),
+            )
+        else:
+            server_key = ECC.import_key(server_pub, curve_name='P-256')
+        shared = server_key.pointQ * int(priv.d)
+        secret = int(shared.x).to_bytes(32, 'big')
         mac = hmac.new(sid.encode('utf-8'), secret, hashlib.sha256).digest()
         self.key = hmac.new(mac, b'v2-session\x01', hashlib.sha256).digest()
         self.sid = sid
         return True
 
     def _call_api(self, cmd, sub, body):
+        if not self.key:
+            return None
         ts = int(time.time() * 1000)
         inner = (self._pb_var(1, ts) + self._pb_var(2, cmd) + self._pb_var(3, sub)
                  + self._pb_bytes(4, self.dev_id) + self._pb_bytes(5, b'')
@@ -264,11 +275,14 @@ class Spider(Spider):
             for _ in range(2):
                 try:
                     self.key = None
+                    self.sid = ''
                     self.dev_id = os.urandom(8).hex()
                     if self._handshake() and self._boot():
                         return True
                 except Exception:
                     pass
+                self.key = None
+                self.sid = ''
                 time.sleep(0.3)
             return False
 
