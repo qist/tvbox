@@ -66,6 +66,9 @@ class Spider(Spider):
         self.sources = {}       # group_key -> {'name', 'template_id', 'label'}
         self.timeout = 15
 
+    def getName(self):
+        return '咕噜'
+
     def init(self, extend=''):
         pass
 
@@ -382,7 +385,7 @@ class Spider(Spider):
                 continue
         return ''
 
-    def homeContent(self, filter):
+    def homeContent(self, filter=False):
         self._ensure_boot()
         classes = [('movie', '电影'), ('tv', '电视剧'), ('variety', '综艺'), ('anime', '动漫'),
                    ('short', '短剧'), ('doc', '纪录片'), ('cn', '大陆剧'), ('hk', '港剧'),
@@ -391,12 +394,13 @@ class Spider(Spider):
             {'n': str(y), 'v': str(y)} for y in range(2026, 2009, -1)
         ] + [{'n': '更早', 'v': '2009'}]
         sorts = [{'n': '最热', 'v': 'vod_hits_week'}, {'n': '最新', 'v': 'vod_time'}, {'n': '评分', 'v': 'vod_score'}]
-        result = {'class': [{'type_name': n, 'type_id': t} for t, n in classes], 'list': []}
+        filters = {}
         for tid, _ in classes:
-            result[tid] = [
+            filters[tid] = [
                 {'key': 'year', 'name': '年份', 'init': '', 'value': years},
                 {'key': 'sort', 'name': '排序', 'init': 'vod_hits_week', 'value': sorts},
             ]
+        result = {'class': [{'type_name': n, 'type_id': t} for t, n in classes], 'list': [], 'filters': filters}
         resp = self._call_api(3, 66, self._pb_var(1, 8) + self._pb_var(2, 1))
         if resp:
             result['list'] = self._parse_list(resp, 24)
@@ -407,7 +411,7 @@ class Spider(Spider):
         resp = self._call_api(3, 66, self._pb_var(1, 9) + self._pb_var(2, 1))
         return {'list': self._parse_list(resp, 24) if resp else []}
 
-    def categoryContent(self, tid, pg, filter, extend):
+    def categoryContent(self, tid, pg, filter=False, extend=None):
         self._ensure_boot()
         try:
             pg = int(pg)
@@ -429,7 +433,7 @@ class Spider(Spider):
         return {'list': items, 'page': pg, 'pagecount': pg + 1 if len(items) >= (10 if types.get(tid, 9) <= 12 else 2) else pg,
                 'limit': len(items) or 12, 'total': len(items)}
 
-    def searchContent(self, key, quick, pg='1'):
+    def searchContent(self, key, quick=False, pg='1'):
         self._ensure_boot()
         try:
             pg = int(pg)
@@ -522,7 +526,7 @@ class Spider(Spider):
         vod['vod_play_url'] = '$$$'.join(plays)
         return {'list': [vod]}
 
-    def playerContent(self, flag, id, vipFlags):
+    def playerContent(self, flag, id, vipFlags=None):
         raw = str(id or '').strip()
         headers = {'User-Agent': self.UA}
 
