@@ -26,6 +26,11 @@
 {"key": "厂长影视","name": "厂长 • 影视","type": 3,"api": "./js/厂长资源.js","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
 {"key": "ikanpp","name": "iKanPP • 外","type": 3,"api": "./py/ikanpp.py","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
 {"key": "咕噜","name": "咕噜 • APP","type": 3,"api": "./py/咕噜.py","searchable": 1,"quickSearch": 1,"filterable": 1},
+{"key": "dushe","name": "毒舌 • 电影","type": 3,"api": "./js/毒舌电影.js","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
+{"key": "kkys","name": "可可 • 影视","type": 3,"api": "./py/kkys.py","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
+{"key": "yangguang","name": "阳光 • 影视","type": 3,"api": "./py/yangguang.py","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
+{"key": "fqdm","name": "番茄 • 动漫","type": 3,"api": "./py/fqdm.py","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
+{"key": "fantuansjz","name": "饭团 • 影视","type": 3,"api": "./py/饭团影视.py","searchable": 1,"quickSearch": 1,"filterable": 0,"changeable": 1},
 
 {"key": "电影天堂","name": "影视 • 电影天堂","type": 1,"api": "https://api.dyttcj.com/api.php/provide/vod","searchable": 1,"quickSearch": 1,"filterable": 1,"changeable": 1,"playerType":2},
 {"key":"xkyk_4k_pan","name":"影视 • 星光4K[直连]","type":1,"api":"https://xkykmovie.com/api/maccms","searchable":1,"quickSearch":1,"filterable":1,"changeable":1,"categories":["电影","电视剧","动漫","综艺","纪录片"]},
