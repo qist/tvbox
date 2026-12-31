@@ -4,10 +4,11 @@ const HOST = "https://www.4kcz.com";
 const UA = "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
 
 const CLASSES = [
+    {type_id: "gcj", type_name: "国产剧"},
+    {type_id: "huayudianying", type_name: "华语电影"},
     {type_id: "zuixindianying", type_name: "最新电影"},
     {type_id: "dbtop250", type_name: "豆瓣Top250"},
     {type_id: "gaofenyingshi", type_name: "高分影视"},
-    {type_id: "huayudianying", type_name: "华语电影"},
     {type_id: "oumeidianying", type_name: "欧美电影"},
     {type_id: "hanguodianying", type_name: "韩国电影"},
     {type_id: "ribendianying", type_name: "日本电影"},
@@ -17,7 +18,6 @@ const CLASSES = [
     {type_id: "meijutt", type_name: "美剧"},
     {type_id: "hanjutv", type_name: "韩剧"},
     {type_id: "riju", type_name: "日剧"},
-    {type_id: "gcj", type_name: "国产剧"},
     {type_id: "fanju", type_name: "番剧"},
     {type_id: "haiwaijuqita", type_name: "海外剧"},
     {type_id: "dongmanjuchangban", type_name: "剧场版"},
